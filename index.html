@@ -38,6 +38,9 @@
 }
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--fg)}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+canvas{max-width:100%}
 body{font-family:var(--body);font-size:15px;line-height:1.45;padding-inline:16px;padding-block:12px 40px}
 .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -308,7 +311,7 @@ canvas#mini{border:1px solid rgba(255,178,62,.24);box-shadow:0 5px 18px rgba(0,0
   </header>
 
   <div class="stage" id="stage">
-    <canvas id="game"></canvas>
+    <canvas id="game" aria-label="My Block city game. Use the on-screen controls to move, act, and fire."></canvas>
     <div class="hud" id="hud">
       <div class="tl">
         <div class="cash" id="cash">$0</div>
@@ -318,7 +321,7 @@ canvas#mini{border:1px solid rgba(255,178,62,.24);box-shadow:0 5px 18px rgba(0,0
         <button class="weap" id="weap" type="button" style="pointer-events:auto;background:none;border:0;padding:0;text-align:left;cursor:pointer" title="Change guns">Fists</button>
         <div class="sub" id="rep">Rep 0</div>
       </div>
-      <div class="tr"><canvas id="mini" width="236" height="236"></canvas>
+      <div class="tr"><canvas id="mini" width="236" height="236" role="img" aria-label="City minimap showing nearby streets and points of interest"></canvas>
         <div class="row2"><button class="pill off" id="onlineBtn"><i></i><span id="onlineN">Solo</span></button><button class="pill" id="mapBtn">Map</button><button class="pill" id="empBtn">Empire</button><button class="pill" id="trapBtn" hidden>Trap</button><button class="pill" id="evBtn" hidden>🔥</button><button class="pill" id="jobsBtn">Jobs</button><button class="pill" id="backupBtn">Backup</button><button class="pill" id="lbBtn">Ranks</button><button class="pill" id="gfxBtn" aria-label="Graphics">✨</button><button class="pill" id="sndBtn" aria-label="Sound">🔊</button><button class="pill" id="talkBtn">Talk</button></div></div>
       <div class="loc" id="loc"></div>
       <div class="players" id="players" hidden><h4>On the street now</h4><div id="plist"></div><p id="pnote"></p></div>
@@ -327,18 +330,18 @@ canvas#mini{border:1px solid rgba(255,178,62,.24);box-shadow:0 5px 18px rgba(0,0
         <form id="chatForm"><input id="chatIn" maxlength="60" placeholder="Say something (60 characters)" autocomplete="off"><button type="submit">Say</button><button type="button" id="chatX" aria-label="Close">✕</button></form>
       </div>
       <div class="obj" id="obj"><small id="objT"></small><b id="objB"></b><small id="objS" hidden style="display:block;margin-top:4px;color:#8fd8ff"></small></div>
-      <div class="toast" id="toast"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="radio" id="radio"><b>DISPATCH</b><span id="radioT"></span></div>
       <div class="prog" id="prog"><span id="progL">Cracking the safe</span><div class="bar"><i id="progBar"></i></div></div>
       <div class="door" id="door"></div>
       <div class="big" id="big"><b id="bigT"></b><span id="bigS"></span></div>
       <div class="title" id="title"><small id="titleS"></small><b id="titleB"></b></div>
       <div class="hint">WASD move/drive · Mouse aim · Click or F shoot · E act · Q weapon · M map · T talk</div>
-      <div class="joy" id="joy"><i id="joyKnob"></i></div>
-      <button class="tbtn" id="firebtn">Fire</button>
-      <button class="tbtn" id="swapbtn">Swap</button>
-      <button class="tbtn" id="bombbtn">Bomb</button>
-      <button class="tbtn" id="actbtn" disabled>—</button>
+      <div class="joy" id="joy" role="group" aria-label="Movement joystick"><i id="joyKnob"></i></div>
+      <button class="tbtn" id="firebtn" type="button" aria-label="Fire weapon">Fire</button>
+      <button class="tbtn" id="swapbtn" type="button" aria-label="Switch weapon">Swap</button>
+      <button class="tbtn" id="bombbtn" type="button" aria-label="Use explosive">Bomb</button>
+      <button class="tbtn" id="actbtn" type="button" aria-label="Perform nearby action" disabled>—</button>
     </div>
     <div class="cine" id="cine" hidden>
       <div class="lb"></div>
@@ -2041,7 +2044,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.9';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='6.10';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
