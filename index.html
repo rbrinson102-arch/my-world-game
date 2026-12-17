@@ -266,6 +266,39 @@ canvas#mini{cursor:pointer;pointer-events:auto}
 .obj,.loc,.radio,.door,.players,.prog,canvas#mini{transition:opacity .2s,transform .3s ease}
 .obj{pointer-events:auto;cursor:pointer}
 .obj.tiny{padding:3px 10px;opacity:.78}.obj.tiny #objT{display:none}.obj.tiny b{font-size:12px;font-weight:500}.obj.tiny #objS{margin-top:2px!important;font-size:10.5px}
+
+/* My Block visual pass — atmospheric frame and sharper HUD, without changing gameplay logic. */
+.stage{
+  isolation:isolate;
+  border-color:rgba(255,178,62,.24);
+  box-shadow:0 18px 55px rgba(0,0,0,.42),0 0 0 1px rgba(255,178,62,.045),inset 0 0 34px rgba(255,178,62,.035);
+}
+.stage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(3,5,10,.18) 100%),
+    linear-gradient(180deg,rgba(255,178,62,.055),transparent 18%,transparent 82%,rgba(0,0,0,.12));
+  box-shadow:inset 0 0 72px rgba(0,0,0,.25);
+}
+.hud{z-index:3}
+.cash{text-shadow:0 2px 0 #000,0 0 12px rgba(94,208,139,.28),0 0 22px rgba(0,0,0,.85)}
+.bars .bar{box-shadow:0 1px 5px rgba(0,0,0,.55)}
+.bars .bar i{transition:width .22s ease,filter .22s ease}
+.pill,.weap{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.pill:hover,.pill:focus-visible{
+  border-color:rgba(255,178,62,.68);
+  background:rgba(27,32,44,.94);
+  box-shadow:0 0 14px rgba(255,178,62,.12);
+}
+.pill:active{transform:translateY(1px)}
+canvas#mini{border:1px solid rgba(255,178,62,.24);box-shadow:0 5px 18px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){
+  .pill,.weap,.bars .bar i,canvas#mini{transition:none!important}
+}
 </style>
 
 <div class="wrap">
