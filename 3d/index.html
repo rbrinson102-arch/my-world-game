@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MY BLOCK — Open World</title>
+<style>
+:root{--gold:#e8b75c;--ink:#090e16;--glass:rgba(10,16,25,.82);--line:rgba(232,183,92,.3)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d15;color:#f4f1e9;font-family:Inter,system-ui,Arial}
+#game{position:fixed;inset:0}canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}
+#top{position:fixed;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{font-weight:950;letter-spacing:.19em;font-size:18px;text-shadow:0 2px 16px #000}.brand span{color:var(--gold)}
+#stats{display:flex;gap:9px}.stat{background:var(--glass);border:1px solid var(--line);padding:9px 13px;border-radius:10px;backdrop-filter:blur(12px);min-width:92px}.stat small{display:block;color:#aab3bd;font-size:9px;letter-spacing:.16em}.stat b{font-size:15px}
+#mission{position:fixed;left:20px;bottom:24px;width:min(330px,calc(100vw - 40px));padding:16px 18px;background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;backdrop-filter:blur(14px)}
+.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--gold);font-weight:800}#mission h2{font-size:18px;margin:7px 0 5px}#mission p{font-size:12px;color:#bdc5ce;margin:0;line-height:1.5}
+#hint{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(7,12,19,.78);border:1px solid var(--line);padding:10px 16px;border-radius:30px;font-size:12px;color:#f6e8c9;white-space:nowrap}
+#cross{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#f5d38b;box-shadow:0 0 12px #f5d38b;pointer-events:none}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,rgba(4,8,14,.9),rgba(7,17,25,.56)),radial-gradient(circle at 70% 40%,#28414b,transparent 55%);z-index:5}
+.panel{width:min(520px,calc(100vw - 36px));padding:30px;background:rgba(7,13,21,.88);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px #0008}
+.panel .kicker{color:var(--gold);letter-spacing:.25em;font-size:10px;font-weight:900}.panel h1{font-size:clamp(38px,8vw,64px);line-height:.92;letter-spacing:-.06em;margin:14px 0}.panel h1 span{color:var(--gold)}.panel p{color:#b9c4cf;line-height:1.65;font-size:13px}
+button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weight:900;letter-spacing:.08em;padding:14px 20px;cursor:pointer}button:hover{filter:brightness(1.1)}.sub{font-size:10px!important;color:#788693!important}
+#toast{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#101a25;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#mobile{display:none;position:fixed;bottom:28px;right:20px;gap:10px}#mobile button{border-radius:50%;width:58px;height:58px;padding:0;background:#172330;color:#f5d38b;border:1px solid var(--line)}
+@media(max-width:700px){#top{top:10px;left:10px;right:10px}.brand{font-size:14px}.stat{min-width:68px;padding:7px}.stat b{font-size:12px}#mission{left:10px;bottom:14px;width:220px;padding:12px}#hint{bottom:18px;font-size:10px}#mobile{display:flex;flex-direction:column}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div><div id="cross"></div>
+<div id="top"><div class="brand">MY <span>BLOCK</span> <small style="font-size:9px;color:#9aa7b4"> / OPEN WORLD</small></div><div id="stats"><div class="stat"><small>CASH</small><b id="cash">$2,500</b></div><div class="stat"><small>RESPECT</small><b id="rep">00</b></div><div class="stat"><small>HEAT</small><b id="heat">0 ★</b></div></div></div>
+<div id="mission"><div class="eyebrow">LIVE OBJECTIVE · GOLD CENTER</div><h2 id="missionTitle">Make your first move</h2><p id="missionText">Find the gold marker and press E to collect the package. Deliver it to the blue marker.</p></div>
+<div id="hint">WASD MOVE &nbsp; · &nbsp; MOUSE LOOK &nbsp; · &nbsp; E INTERACT &nbsp; · &nbsp; SHIFT SPRINT</div>
+<div id="toast"></div><div id="mobile"><button id="up">▲</button><button id="down">▼</button></div>
+<div id="start"><div class="panel"><div class="kicker">A NEW CITY. A NEW EMPIRE.</div><h1>THIS IS<br><span>YOUR BLOCK.</span></h1><p>A third-person 3D open-world foundation. Explore a living street grid, move through a grounded city, and complete your first street-level objective. This is a separate 3D build; your existing character saves are not overwritten.</p><button id="play">ENTER THE CITY</button><p class="sub">DESKTOP: WASD + MOUSE · CLICK TO CAPTURE CAMERA · ESC TO RELEASE</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+const root=document.getElementById('game');
+if(!window.THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9ecff,0x39423b,2.0));const sun=new THREE.DirectionalLight(0xffdfad,3.2);sun.position.set(-45,75,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=mat(0x303940),sidewalk=mat(0x999b91),concrete=mat(0x9b9d98),glass= new THREE.MeshStandardMaterial({color:0x263f50,roughness:.22,metalness:.5}),dark=mat(0x171e26),gold=mat(0xe7b34e,.3,.35);
+function box(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const ground=box(scene,0,-.35,0,260,.6,260,mat(0x66765f));ground.receiveShadow=true;
+// Four avenue blocks with sidewalks, marked intersections and city furniture.
+for(let i=-2;i<=2;i++){box(scene,i*34,.01,0,13,.12,250,asphalt);box(scene,0,.015,i*34,250,.12,13,asphalt)}
+for(let x=-112;x<=112;x+=34)for(let z=-112;z<=112;z+=34){for(let k=-5;k<=5;k++){box(scene,x+k*.9,.09,z+7.5,.48,.025,.12,mat(0xd8d5bd));box(scene,x+k*.9,.09,z-7.5,.48,.025,.12,mat(0xd8d5bd))}}
+const buildingMats=[0x777b80,0xb3a38b,0x5e6c72,0x927e6b,0x6d7772,0x4e5d68].map(c=>mat(c));
+const blocks=[];
+for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(bz)<=0)continue;const cx=bx*34,cz=bz*34;for(let j=0;j<2;j++){const x=cx+(j?9:-9),z=cz+(Math.random()-.5)*12,w=9+Math.random()*5,d=10+Math.random()*5,h=9+Math.random()*23;const b=box(scene,x,h/2,z,w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)]);b.userData.building=true;for(let yy=2.2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.2;xx<w/2-0.4;xx+=2.1){const win=box(scene,x+xx,yy,z+d/2+.015,1.05,1.15,.04,glass);win.castShadow=false}box(scene,x,h+.12,z,w+.25,.2,d+.25,mat(0x343b40));}}
+function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
+for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&Math.random()>.48)tree(x,z)}
+// Streetlights and a lit neighborhood landmark.
+for(let x=-102;x<=102;x+=34)for(let z=-102;z<=102;z+=34){const pole=box(scene,x+8,3,z+8,.13,6,.13,dark);const lamp=box(scene,x+8,6.05,z+8,.7,.15,.7,gold);const pl=new THREE.PointLight(0xffd28a,2,16);pl.position.set(x+8,5.8,z+8);scene.add(pl)}
+const sign=box(scene,0,2.2,-18,7,2.5,.35,dark);const signGlow=box(scene,0,2.2,-17.78,6.4,1.9,.08,gold);
+const avatar=new THREE.Group();scene.add(avatar);
+const skin=mat(0x8d5d42),shirt=mat(0x182a38),pants=mat(0x20252d),shoe=mat(0x101418),hair=mat(0x171514);
+const torso=box(avatar,0,1.45,0,.72,.9,.38,shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,18,14),skin);head.position.y=2.12;head.castShadow=true;avatar.add(head);const haircap=new THREE.Mesh(new THREE.SphereGeometry(.245,18,8,0,Math.PI*2,0,Math.PI*.48),hair);haircap.position.y=2.17;avatar.add(haircap);
+const legs=[];for(const x of [-.2,.2]){const leg=box(avatar,x,.72,0,.25,.78,.28,pants);legs.push(leg);box(avatar,x,.18,.08,.28,.2,.43,shoe)}
+for(const x of [-.48,.48]){const arm=box(avatar,x,1.48,0,.2,.75,.22,skin);arm.rotation.z=x<0?-.12:.12}
+avatar.position.set(0,0,5);
+function marker(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,10,32),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.15;g.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.35,2.8,16,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.22,side:THREE.DoubleSide}));beam.position.y=1.5;g.add(beam);return g}
+const pickup=marker(7,5,0xe8b75c),drop=marker(-28,-18,0x54c7ff);drop.visible=false;
+let stage=0,cash=2500,rep=0,heat=0,toastT=0;const saved=JSON.parse(localStorage.getItem('myblock3d')||'{}');cash=Number.isFinite(saved.cash)?saved.cash:cash;rep=saved.rep||0;
+const $=id=>document.getElementById(id);function persist(){localStorage.setItem('myblock3d',JSON.stringify({cash,rep,stage}))}function say(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=2.6}
+function objective(){if(stage===0){$('missionTitle').textContent='Make your first move';$('missionText').textContent='Find the gold marker and press E to collect the package. Deliver it to the blue marker.'}else if(stage===1){$('missionTitle').textContent='Make the drop';$('missionText').textContent='Take the package across the neighborhood to the blue drop marker. Stay on foot for this first run.'}else{$('missionTitle').textContent='First run complete';$('missionText').textContent='You have established your first contact. More missions, careers, vehicles and multiplayer systems are next.'}}
+objective();$('cash').textContent='$'+cash.toLocaleString();$('rep').textContent=String(rep).padStart(2,'0');
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+let yaw=0,pitch=.16,locked=false;renderer.domElement.addEventListener('click',()=>{if(!$('start').hidden&&$('start').style.display!=='none')return;renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-.05,Math.min(.65,pitch+e.movementY*.0016))});
+function interact(){const target=stage===0?pickup:stage===1?drop:null;if(!target)return;const dist=avatar.position.distanceTo(target.position);if(dist>3.4){say('Move closer to the marker.');return}if(stage===0){stage=1;pickup.visible=false;drop.visible=true;say('Package secured. Make the drop.')}else if(stage===1){stage=2;drop.visible=false;cash+=1250;rep+=10;$('cash').textContent='$'+cash.toLocaleString();$('rep').textContent=String(rep).padStart(2,'0');say('Drop complete. +$1,250 · +10 respect');}objective();persist()}
+$('play').onclick=()=>{$('start').style.display='none';renderer.domElement.requestPointerLock?.();say('Welcome to Gold Center. The city is yours to explore.')};
+let touchForward=0;$('up').ontouchstart=e=>{e.preventDefault();touchForward=1};$('up').ontouchend=()=>touchForward=0;$('down').ontouchstart=e=>{e.preventDefault();touchForward=-1};$('down').ontouchend=()=>touchForward=0;
+const clock=new THREE.Clock(),v=new THREE.Vector3();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+touchForward;const s=(keys.KeyD?1:0)-(keys.KeyA?1:0);const speed=(keys.ShiftLeft?10:6)*dt;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));v.copy(forward).multiplyScalar(f).addScaledVector(right,s);if(v.lengthSq()>0){v.normalize().multiplyScalar(speed);avatar.position.add(v);avatar.rotation.y=Math.atan2(v.x,v.z);legs.forEach((l,i)=>l.rotation.x=Math.sin(performance.now()*.012+i*Math.PI)*.45)}avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-120,120);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-120,120);
+const target=new THREE.Vector3(avatar.position.x,1.5,avatar.position.z);const back=new THREE.Vector3(Math.sin(yaw)*8,4.1+pitch*5,Math.cos(yaw)*8);camera.position.lerp(target.clone().add(back),1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+.3,target.z);
+pickup.rotation.y+=dt*.6;drop.rotation.y-=dt*.7; if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
+$('heat').textContent=heat+' ★';renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
