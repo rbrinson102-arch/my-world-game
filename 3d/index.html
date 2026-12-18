@@ -57,7 +57,8 @@ for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Ma
 const carPaint=[0x273b50,0x777b80,0x8d2928,0x202326,0xb7b5aa,0x344b3c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.34,metalness:.62}));
 function parkedCar(x,z,rot,colorIndex){const g=new THREE.Group();g.position.set(x,.15,z);g.rotation.y=rot;scene.add(g);const paint=carPaint[colorIndex%carPaint.length];box(g,0,.62,0,2.05,.72,4.35,paint);box(g,0,1.15,-.12,1.72,.72,2.35,glass);box(g,0,.27,2.18,1.92,.18,.16,dark);box(g,0,.27,-2.18,1.92,.18,.16,dark);for(const side of [-1,1]){for(const zz of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.02,.38,zz);wheel.castShadow=true;g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.21,12),mat(0x9da6aa,.25,.8));hub.rotation.z=Math.PI/2;hub.position.set(side*1.03,.38,zz);g.add(hub)}box(g,side*.62,.72,2.19,.42,.2,.06,mat(0xf4e4b9,.25));box(g,side*.62,.72,-2.19,.42,.2,.06,mat(0xb82e27,.25))}return g}
 for(let z=-102;z<=102;z+=34){parkedCar(-5.5,z+4,(z%68===0?0:Math.PI),Math.abs(z/34));parkedCar(5.5,z-4,Math.PI,Math.abs(z/17)+2)}
-\n// Streetlights and a lit neighborhood landmark.
+
+// Streetlights and a lit neighborhood landmark.
 for(let x=-102;x<=102;x+=34)for(let z=-102;z<=102;z+=34){const pole=box(scene,x+8,3,z+8,.13,6,.13,dark);const lamp=box(scene,x+8,6.05,z+8,.7,.15,.7,gold);const pl=new THREE.PointLight(0xffd28a,2,16);pl.position.set(x+8,5.8,z+8);scene.add(pl)}
 const sign=box(scene,0,2.2,-18,7,2.5,.35,dark);const signGlow=box(scene,0,2.2,-17.78,6.4,1.9,.08,gold);
 const avatar=new THREE.Group();scene.add(avatar);
