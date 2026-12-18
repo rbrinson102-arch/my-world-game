@@ -4587,7 +4587,7 @@ function drawGrade(t){if(lowGfx)return;const a=darkness();if(a<.2)return;
   ctx.save();ctx.globalAlpha=.05+a*.05;ctx.globalCompositeOperation='overlay';ctx.translate((Math.random()*96)|0,(Math.random()*96)|0);ctx.fillStyle=grainP;ctx.fillRect(-96,-96,vw+192,vh+192);ctx.restore();
   ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(40,60,140,${a*.22})`;ctx.fillRect(0,0,vw,vh);ctx.restore()}
 function weatherTick(dt){if(Date.now()>weather.until){const snowy=CITY.style.snow,r=Math.random();const k=snowy?(r<.45?'snow':r<.65?'rain':'clear'):(r<.3?'rain':'clear');const was=weather.k;weather={k,until:Date.now()+rnd(300000,600000)};
-    if(k!==was){wDrops.length=0;if(started)radio(k==='rain'?'Rain is coming down. Cops can\'t see as far, and the streets clear out.':k==='snow'?'Snow\'s falling. Everybody\'s inside, and tire tracks lead right to you.':'The weather cleared up.',4)}}
+    if(k!==was){wDrops.length=0;if(started)radio(k==='rain'?'Rain is coming down. Cops can\'t see as far, and the streets clear out.':k==='snow'?'Snow\'s falling. Everybody\'s inside, and tire tracks lead right to you.':'The weather cleared up.',4)}}}
 const weatherSight=()=>weather.k==='rain'?.85:weather.k==='snow'?.9:1;
 function drawWeather(t){if(lowGfx||weather.k==='clear'||scene!=='city')return;const W=vw,H=vh,n=weather.k==='rain'?140:90;while(wDrops.length<n)wDrops.push({x:Math.random()*W,y:Math.random()*H,s:rnd(.6,1.2)});
   ctx.strokeStyle=weather.k==='rain'?'rgba(190,215,255,.5)':'rgba(240,245,255,.75)';ctx.fillStyle='rgba(240,245,255,.8)';ctx.lineWidth=1.2;ctx.beginPath();
