@@ -2058,7 +2058,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.12';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='6.13';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
@@ -2256,8 +2256,8 @@ function drawMini(){
   for(const a of actors){if(a.dead)continue;if(a.kind==='perp'||a.kind==='thug'){mctx.fillStyle='#ff4b5c';mctx.beginPath();mctx.arc(a.x*sc,a.y*sc,3.5,0,Math.PI*2);mctx.fill()}}
   const m=curMission();const tg=sideTargetJob()||(m&&missionActive?m.target():null)||(save.mode==='cop'?callTarget():sideTarget());
   for(const r of remote.values()){if(!r.p||r.p.sc!=='c')continue;mctx.fillStyle=(myCrew&&r.p.c===myCrew.tag)||(r.p.pid&&isPartner(r.p.pid))?'#5ed08b':r.p.pid&&isRival(r.p.pid)?'#ff2d55':r.p.m==='cop'?'#4a8cff':r.p.st>0?'#ff4b5c':'#ffd36a';mctx.beginPath();mctx.arc(r.x*sc,r.y*sc,5,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.stroke()}
-  if(tg&&scene==='city'){mctx.strokeStyle='#ffb23e';mctx.lineWidth=2;mctx.beginPath();mctx.arc(tg.x*sc,tg.y*sc,7,0,Math.PI*2);mctx.stroke()}
-  const f=player.inCar||player;mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(f.x*sc,f.y*sc,5,0,Math.PI*2);mctx.fill();mctx.restore();
+  if(tg&&scene==='city'){const tx=tg.x*sc,ty=tg.y*sc,pulse=1+Math.sin(performance.now()/180)*.16;mctx.strokeStyle='#ffb23e';mctx.lineWidth=2.2;mctx.beginPath();mctx.arc(tx,ty,8*pulse,0,Math.PI*2);mctx.stroke();mctx.globalAlpha=.8;mctx.beginPath();mctx.moveTo(tx-12,ty);mctx.lineTo(tx-5,ty);mctx.moveTo(tx+5,ty);mctx.lineTo(tx+12,ty);mctx.moveTo(tx,ty-12);mctx.lineTo(tx,ty-5);mctx.moveTo(tx,ty+5);mctx.lineTo(tx,ty+12);mctx.stroke();mctx.globalAlpha=1}
+  const f=player.inCar||player,px=f.x*sc,py=f.y*sc,ang=f.ang||0;mctx.save();mctx.translate(px,py);mctx.rotate(ang);mctx.fillStyle='rgba(0,0,0,.65)';mctx.beginPath();mctx.moveTo(0,-10);mctx.lineTo(7,8);mctx.lineTo(0,5);mctx.lineTo(-7,8);mctx.closePath();mctx.fill();mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-8);mctx.lineTo(4.5,5);mctx.lineTo(0,3);mctx.lineTo(-4.5,5);mctx.closePath();mctx.fill();mctx.restore();mctx.restore();
 }
 function doorCard(){
   const el=$('door');
@@ -4112,7 +4112,7 @@ $('jRoster').addEventListener('click',async e=>{const b=e.target.closest('button
 $('jPD').addEventListener('click',publicDefender);$('jBail').addEventListener('click',postBail);$('jAlt').addEventListener('click',switchSlot);$('jName').addEventListener('click',()=>renameDlg());
 $('slotBtn').addEventListener('click',switchSlot);
 (function(){
-  $('subhead').textContent=`17+ · v6.12 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
+  $('subhead').textContent=`17+ · v6.13 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
   if(save.jail&&Date.now()<save.jail.until)setTimeout(showJail,50);else if(save.jail){save.jail=null;persist()}})();
 /* ---------- TRAP: street dealing, the Exchange, protection, scams ---------- */
 const TRAP_TIERS=[
