@@ -60,6 +60,7 @@ const vehicleBounds=[];function parkedCar(x,z,rot,colorIndex){const g=new THREE.
 for(let z=-102;z<=102;z+=34){parkedCar(-5.5,z+4,(z%68===0?0:Math.PI),Math.abs(z/34));parkedCar(5.5,z-4,Math.PI,Math.abs(z/17)+2)}
 
 // Streetlights and a lit neighborhood landmark.
+const streetLights=[];
 for(let x=-102;x<=102;x+=34)for(let z=-102;z<=102;z+=34){const pole=box(scene,x+8,3,z+8,.13,6,.13,dark);const lamp=box(scene,x+8,6.05,z+8,.7,.15,.7,gold);const pl=new THREE.PointLight(0xffd28a,2,16);pl.position.set(x+8,5.8,z+8);scene.add(pl);streetLights.push(pl)}
 const sign=box(scene,0,2.2,-18,7,2.5,.35,dark);const signGlow=box(scene,0,2.2,-17.78,6.4,1.9,.08,gold);
 const avatar=new THREE.Group();scene.add(avatar);
