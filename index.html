@@ -909,6 +909,15 @@ const city=document.createElement('canvas'); city.width=WORLD; city.height=WORLD
   c.strokeStyle=ST.lane;c.lineWidth=2;c.setLineDash(ST.dash);
   for(let k=0;k<N;k++){const y=(BS*k+7)*T;c.beginPath();c.moveTo(0,y);c.lineTo(WORLD,y);c.stroke();const x=(BS*k+7)*T;c.beginPath();c.moveTo(x,0);c.lineTo(x,WORLD);c.stroke()}
   c.setLineDash([]);
+  /* Raised curb edges and marked pedestrian crossings at each city junction. */
+  for(let k=0;k<N;k++)for(let j=0;j<N;j++){
+    const x0=(BS*j+6)*T,y0=(BS*k+6)*T;
+    c.fillStyle='rgba(238,236,218,.72)';
+    c.fillRect(x0+5,y0+5,2*T-10,3);c.fillRect(x0+5,y0+2*T-8,2*T-10,3);
+    c.fillRect(x0+5,y0+5,3,2*T-10);c.fillRect(x0+2*T-8,y0+5,3,2*T-10);
+    c.fillStyle='rgba(244,241,222,.72)';
+    for(let z=0;z<6;z++){c.fillRect(x0+12+z*18,y0+5,10,4);c.fillRect(x0+12+z*18,y0+2*T-9,10,4);c.fillRect(x0+5,y0+12+z*18,4,10);c.fillRect(x0+2*T-9,y0+12+z*18,4,10)}
+  }
   for(let k=0;k<N;k++)for(let j=0;j<N;j++){const x0=(BS*j+6)*T,y0=(BS*k+6)*T;c.fillStyle=ST.road;c.fillRect(x0,y0,2*T,2*T);if(ST.grass)continue;c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<5;i++){c.fillRect(x0+6+i*18,y0-14,10,12);c.fillRect(x0-14,y0+6+i*18,12,10)}}
   if(ST.snow){for(let i=0;i<2600;i++){c.fillStyle=`rgba(235,240,250,${.05+rr()*.12})`;c.fillRect(rr()*WORLD,rr()*WORLD,2+rr()*3,2+rr()*3)}}
   const tree=(x,y,r)=>{c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(x+4,y+5,r,0,Math.PI*2);c.fill();c.fillStyle=ST.snow?'#4a5a4a':'#2f5a2a';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.fillStyle=ST.snow?'#6a7a6a':'#3f7a35';c.beginPath();c.arc(x-r*.3,y-r*.3,r*.55,0,Math.PI*2);c.fill()};
@@ -920,6 +929,28 @@ const city=document.createElement('canvas'); city.width=WORLD; city.height=WORLD
     let roof=ROOFC[b.kind]||b.roof;
     const sh=ST.shadow+(ST.tall&&b.kind==='plain'?rr()*14:0);
     c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x+sh,y+sh+2,w,h);c.fillStyle=roof;c.fillRect(x,y,w,h);
+    /* 7.2 city-detail pass: roof geometry, HVAC, facade rhythm and readable entrances. */
+    c.fillStyle='rgba(255,255,255,.10)';c.fillRect(x+5,y+5,w-10,5);
+    c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x+5,y+h-10,w-10,5);
+    c.strokeStyle='rgba(8,18,18,.42)';c.lineWidth=2;c.strokeRect(x+3,y+3,w-6,h-6);
+    if(b.kind==='plain'){
+      const win=ST.glass?'rgba(165,205,211,.55)':'rgba(229,220,185,.32)';
+      c.fillStyle=win;
+      for(let q=0;q<4;q++){const wx=x+12+q*(w-34)/3;c.fillRect(wx,y+9,9,5);c.fillRect(wx,y+h-14,9,5);c.fillRect(x+9,y+16+q*(h-34)/3,5,9);c.fillRect(x+w-14,y+16+q*(h-34)/3,5,9)}
+      c.fillStyle='rgba(0,0,0,.26)';c.fillRect(x+w*.38,y+h*.38,w*.24,h*.24);
+      c.fillStyle='rgba(210,220,205,.45)';c.fillRect(x+w*.41,y+h*.41,w*.18,7);
+    }else{
+      c.fillStyle='rgba(8,18,18,.28)';c.fillRect(x+12,y+12,w-24,8);
+      c.fillStyle='rgba(235,229,207,.32)';c.fillRect(x+14,y+14,w-28,3);
+      c.fillStyle='rgba(10,20,20,.45)';c.fillRect(x+w*.42,y+h-23,w*.16,16);
+      c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x+w*.42+3,y+h-21,w*.16-6,3);
+    }
+    if(b.kind==='plain'||b.kind==='bank'||b.kind==='police'||b.kind==='hospital'||b.kind==='club'){
+      const ax=x+w*.68,ay=y+h*.28;
+      c.fillStyle='rgba(10,18,20,.34)';c.fillRect(ax,ay,24,17);
+      c.fillStyle='rgba(205,218,206,.42)';c.fillRect(ax+3,ay+3,18,3);
+      c.fillStyle='rgba(10,18,20,.38)';c.fillRect(ax+5,ay+23,14,10);
+    }
     if(ST.brick){c.fillStyle='rgba(0,0,0,.18)';for(let yy=y+6;yy<y+h;yy+=10)c.fillRect(x,yy,w,2)}
     if(ST.glass&&b.kind==='plain'){c.fillStyle='rgba(150,200,255,.12)';for(let yy=y+10;yy<y+h-10;yy+=16)for(let xx=x+10;xx<x+w-10;xx+=16)c.fillRect(xx,yy,10,10)}
     c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=3;c.strokeRect(x+4,y+4,w-8,h-8);
@@ -2197,7 +2228,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.16';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='7.2';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
@@ -6277,6 +6308,28 @@ canvas#mini{border:3px solid #f3d37c!important;border-radius:4px!important;box-s
 }
 @media(prefers-reduced-motion:reduce){.mode:hover{transform:none!important}}
 
+
+<style id="my-block-72-cinematic-city">
+/* 7.2 — Cinematic city pass. Keep gameplay DOM and save formats unchanged. */
+:root{--bg:#d9e2d9;--fg:#142a2a;--muted:#60736b;--amber:#d7a84b;--good:#328d77}
+header.top{border-bottom:4px solid #d7a84b!important;box-shadow:0 7px 24px rgba(10,30,28,.24)!important}
+header.top h1{letter-spacing:.09em!important;text-shadow:0 2px 0 rgba(0,0,0,.16)}
+.stage{isolation:isolate!important}
+.stage::before{content:"DISTRICT 07  /  LIVE WORLD";position:absolute;z-index:5;top:14px;left:50%;transform:translateX(-50%);padding:6px 11px;background:rgba(18,43,42,.88);border:1px solid rgba(239,207,132,.62);color:#f3d58f;font:10px "Courier New",monospace;letter-spacing:.17em;pointer-events:none;white-space:nowrap}
+.stage::after{z-index:3!important;pointer-events:none!important;content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(180deg,rgba(8,26,25,.13),transparent 17%,transparent 78%,rgba(8,26,25,.2))!important;box-shadow:inset 0 0 90px rgba(9,28,27,.15),inset 0 0 0 1px rgba(255,255,255,.16)!important}
+canvas#game{filter:saturate(1.18) contrast(1.07) brightness(1.04)!important}
+.hud .tl{backdrop-filter:blur(8px)!important;box-shadow:0 8px 24px rgba(6,22,20,.22)!important}
+.hud .tr{filter:drop-shadow(0 5px 12px rgba(5,20,18,.32))}
+canvas#mini{border-radius:8px!important;border:2px solid #e5c477!important}
+.obj{border-radius:4px!important;box-shadow:0 8px 22px rgba(6,22,20,.28)!important}
+.toast{box-shadow:0 8px 24px rgba(6,22,20,.25)!important}
+.pill,.small,.primary,.shop .close{transition:transform .14s ease,filter .14s ease,box-shadow .14s ease!important}
+.pill:hover,.small:hover,.primary:hover,.shop .close:hover{filter:brightness(1.08)!important;transform:translateY(-1px)!important}
+.big b{text-shadow:0 5px 0 rgba(0,0,0,.28),0 0 34px rgba(224,179,77,.18)!important}
+.intro .box{border-top:5px solid #d7a84b!important}
+@media(max-width:700px){.stage::before{top:8px;font-size:8px;padding:5px 8px}.hud .tl{backdrop-filter:blur(6px)!important}}
+@media(prefers-reduced-motion:reduce){.pill,.small,.primary,.shop .close{transition:none!important}}
+</style>
 </style>
 </body>
 </html>
