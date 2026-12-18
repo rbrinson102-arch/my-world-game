@@ -2058,7 +2058,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.13';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='6.14';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
@@ -3417,7 +3417,7 @@ $('empBody').addEventListener('click',ev=>{const b=ev.target.closest('button');i
   if(b.dataset.cut){save.pimp.cut=+b.dataset.cut;persist();renderEmpire();return}
   if(b.dataset.act==='lay'){if(save.cash<1000)return;save.cash-=1000;save.pimp.heat=Math.max(0,save.pimp.heat-40);persist();hudKey='';toast('Vice found something else to do this week.',2.4);renderEmpire();return}
   if(b.dataset.act==='code'){const v=($('myCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<8||v.length>24){toast('Use 8 to 24 letters or numbers. No spaces.',2.6);return}
-    if(!window.__cloud||!window.__cloud.setCode)return;window.__cloud.setCode(save.saveCode||'',v,Object.assign({},save,{saveCode:v})).then(r=>{if(r==='taken'){toast('Somebody already has that code. Try another.',2.6);return}save.saveCode=v;persist();cloudLast='';toast(`Your save code is now ${v}. Don't share it.`,3.4);renderEmpire()}).catch(()=>toast('Could not save that code. Try again.',2.4));return}
+    if(!window.__cloud||!window.__cloud.setCode)return;window.__cloud.setCode(save.saveCode||'',v,Object.assign({},save,{saveCode:v})).then(r=>{if(r==='taken'){toast('Somebody already has that code. Try another.',2.6);return}if(r==='old_invalid'){toast('Your current save code could not be verified. Your save was not changed.',3.2);return}if(r!=='ok'){toast('Save code was not changed. Try again.',2.8);return}save.saveCode=v;persist();cloudLast='';toast(`Your save code is now ${v}. Don't share it.`,3.4);renderEmpire()}).catch(()=>toast('Could not save that code. Try again.',2.4));return}
   if(b.dataset.law==='bar'){if(save.cash<1000)return;save.cash-=1000;lawyerState().licensed=true;persist();hudKey='';toast('You passed the bar. Locked-up players can hire you now.',3);renderEmpire();return}
   if(b.dataset.take){takeCase(b.dataset.take);return}
   if(b.dataset.bust){if(!window.__law)return;lbEnsure().then(()=>window.__law.bust(save.lbId,save.lbSecret,(save.profile&&save.profile.name)||'Player',b.dataset.bust)).then(r=>{if(r==='freed'){save.rep+=10;persist();toast(`You busted ${b.dataset.bn} out. +10 rep.`,3)}else{closeEmpire();addStars(3,`Guards caught you trying to bust ${b.dataset.bn} out!`)}}).catch(()=>toast('They already got out.',2));return}
@@ -4112,7 +4112,7 @@ $('jRoster').addEventListener('click',async e=>{const b=e.target.closest('button
 $('jPD').addEventListener('click',publicDefender);$('jBail').addEventListener('click',postBail);$('jAlt').addEventListener('click',switchSlot);$('jName').addEventListener('click',()=>renameDlg());
 $('slotBtn').addEventListener('click',switchSlot);
 (function(){
-  $('subhead').textContent=`17+ · v6.13 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
+  $('subhead').textContent=`17+ · v6.14 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
   if(save.jail&&Date.now()<save.jail.until)setTimeout(showJail,50);else if(save.jail){save.jail=null;persist()}})();
 /* ---------- TRAP: street dealing, the Exchange, protection, scams ---------- */
 const TRAP_TIERS=[
@@ -5821,7 +5821,7 @@ async function gateCode(fresh){restoreOff=true;freshCode=null;const m=$('pcodeMs
   if(v===save.saveCode){if(fresh&&live){m.textContent=`That code belongs to ${(save.profile&&save.profile.name)||'your current character'}. A new character needs its own code. Tap New code (and write it down), or tap Continue to keep playing.`;return false}if(fresh)freshCode=v;return true}
   let cloudOn=!!(window.__cloud&&window.__cloud.setCode);if(cloudOn&&window.__cloud.available)cloudOn=await window.__cloud.available();
   if(cloudOn){m.textContent='Saving your code…';try{const r=await window.__cloud.setCode(save.saveCode||'',v,Object.assign({},save,{saveCode:v}));
-      if(r==='taken'){m.textContent='That code already has a game saved. To play that game, put it in "Have a save code?" below and tap Load. Otherwise pick another code.';return false}}
+      if(r==='taken'){m.textContent='That code already has a game saved. To play that game, put it in "Have a save code?" below and tap Load. Otherwise pick another code.';return false}if(r==='old_invalid'){m.textContent='Your current save code could not be verified. Nothing was changed. Load the existing save first, then try again.';return false}if(r!=='ok'){m.textContent='The save code was not changed. Try again.';return false}}
     catch(e){m.textContent='Can\'t check that code right now. Try again in a moment.';return false}}
   if(fresh){freshCode=v}else{save.saveCode=v;persist()}if(!cloudOn)m.textContent=`Your code is ${v}. This page can't back it up online, so play on the public game link to keep it everywhere.`;else m.textContent=`Your code is ${v}. Write it down.`;return true}
 const suspLeft=d=>d&&d.mode==='cop'&&d.suspendUntil&&d.suspendUntil>Date.now()?d.suspendUntil-Date.now():0;
