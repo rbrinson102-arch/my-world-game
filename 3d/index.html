@@ -37,7 +37,8 @@ button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weig
 (()=> {
 const root=document.getElementById('game');
 if(!window.THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
-let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}\nconst scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
+let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9ecff,0x39423b,2.0));const sun=new THREE.DirectionalLight(0xffdfad,3.2);sun.position.set(-45,75,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
