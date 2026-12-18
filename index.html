@@ -302,6 +302,20 @@ canvas#mini{border:1px solid rgba(255,178,62,.24);box-shadow:0 5px 18px rgba(0,0
 @media (prefers-reduced-motion:reduce){
   .pill,.weap,.bars .bar i,canvas#mini{transition:none!important}
 }
+
+/* v6.11: role-select screen layout and interaction polish */
+.intro .box{width:min(920px,100%);max-width:920px;padding:clamp(14px,2.5vw,26px)}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px}
+.mode{min-width:0;min-height:154px;justify-content:flex-start;border-color:rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 62%),var(--raised);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.mode:hover{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 8px 22px rgba(0,0,0,.24);background:linear-gradient(145deg,rgba(255,178,62,.09),transparent 62%),var(--raised)}
+.mode:active{transform:translateY(0) scale(.99)}
+.mode:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-color:var(--amber)}
+.mode strong{line-height:1.05}
+.mode small{line-height:1.35}
+.prof input:focus-visible,.prof3 input:focus-visible{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
+@media(max-width:760px){.intro{padding:12px}.intro .box{padding:14px}.modes{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mode{min-height:142px;padding:12px}}
+@media(max-width:460px){.modes{grid-template-columns:1fr!important}.mode{min-height:0}.intro h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.mode{transition:none}.mode:hover{transform:none}}
 </style>
 
 <div class="wrap">
@@ -2044,7 +2058,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.10';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='6.11';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
@@ -4098,7 +4112,7 @@ $('jRoster').addEventListener('click',async e=>{const b=e.target.closest('button
 $('jPD').addEventListener('click',publicDefender);$('jBail').addEventListener('click',postBail);$('jAlt').addEventListener('click',switchSlot);$('jName').addEventListener('click',()=>renameDlg());
 $('slotBtn').addEventListener('click',switchSlot);
 (function(){
-  $('subhead').textContent=`17+ · v6.10 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
+  $('subhead').textContent=`17+ · v6.11 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
   if(save.jail&&Date.now()<save.jail.until)setTimeout(showJail,50);else if(save.jail){save.jail=null;persist()}})();
 /* ---------- TRAP: street dealing, the Exchange, protection, scams ---------- */
 const TRAP_TIERS=[
