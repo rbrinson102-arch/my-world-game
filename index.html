@@ -2058,7 +2058,7 @@ function dailyReward(){
 
 /* ================= draw ================= */
 const ctx=cv.getContext('2d'),mini=$('mini'),mctx=mini.getContext('2d');
-const BUILD='6.11';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
+const BUILD='6.12';let vw=0,vh=0,dpr=1,camX=0,camY=0,camInit=false,youT=0;
 
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr)}
 addEventListener('resize',resize);
@@ -4112,7 +4112,7 @@ $('jRoster').addEventListener('click',async e=>{const b=e.target.closest('button
 $('jPD').addEventListener('click',publicDefender);$('jBail').addEventListener('click',postBail);$('jAlt').addEventListener('click',switchSlot);$('jName').addEventListener('click',()=>renameDlg());
 $('slotBtn').addEventListener('click',switchSlot);
 (function(){
-  $('subhead').textContent=`17+ · v6.11 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
+  $('subhead').textContent=`17+ · v6.12 · ${CITY.home?'Hometown':`Level ${CITY_ORDER.indexOf(CITY_ID)+1}`}: ${CITY.name}${CITY.st?', '+CITY.st:''} · Fictional game.`;$('introCity').textContent=`${CITY.name}, ${CITY.st}. After midnight. ${CITY.rules.txt} Gangs, mafia families, cartels and syndicates: every network here breaks the rules for gain. Pick who you are.`;$('mapTitle').textContent=`${CITY.name}, ${CITY.st}`;
   if(save.jail&&Date.now()<save.jail.until)setTimeout(showJail,50);else if(save.jail){save.jail=null;persist()}})();
 /* ---------- TRAP: street dealing, the Exchange, protection, scams ---------- */
 const TRAP_TIERS=[
@@ -4587,11 +4587,11 @@ function drawGrade(t){if(lowGfx)return;const a=darkness();if(a<.2)return;
   ctx.save();ctx.globalAlpha=.05+a*.05;ctx.globalCompositeOperation='overlay';ctx.translate((Math.random()*96)|0,(Math.random()*96)|0);ctx.fillStyle=grainP;ctx.fillRect(-96,-96,vw+192,vh+192);ctx.restore();
   ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(40,60,140,${a*.22})`;ctx.fillRect(0,0,vw,vh);ctx.restore()}
 function weatherTick(dt){if(Date.now()>weather.until){const snowy=CITY.style.snow,r=Math.random();const k=snowy?(r<.45?'snow':r<.65?'rain':'clear'):(r<.3?'rain':'clear');const was=weather.k;weather={k,until:Date.now()+rnd(300000,600000)};
-    if(k!==was&&started)radio(k==='rain'?'Rain is coming down. Cops can\'t see as far, and the streets clear out.':k==='snow'?'Snow\'s falling. Everybody\'s inside, and tire tracks lead right to you.':'The weather cleared up.',4)}}
+    if(k!==was){wDrops.length=0;if(started)radio(k==='rain'?'Rain is coming down. Cops can\'t see as far, and the streets clear out.':k==='snow'?'Snow\'s falling. Everybody\'s inside, and tire tracks lead right to you.':'The weather cleared up.',4)}}
 const weatherSight=()=>weather.k==='rain'?.85:weather.k==='snow'?.9:1;
 function drawWeather(t){if(lowGfx||weather.k==='clear'||scene!=='city')return;const W=vw,H=vh,n=weather.k==='rain'?140:90;while(wDrops.length<n)wDrops.push({x:Math.random()*W,y:Math.random()*H,s:rnd(.6,1.2)});
   ctx.strokeStyle=weather.k==='rain'?'rgba(190,215,255,.5)':'rgba(240,245,255,.75)';ctx.fillStyle='rgba(240,245,255,.8)';ctx.lineWidth=1.2;ctx.beginPath();
-  for(const d of wDrops){if(weather.k==='rain'){d.y+=16*d.s;d.x-=3*d.s;ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+3,d.y-14*d.s)}else{d.y+=1.6*d.s;d.x+=Math.sin(t*2+d.s*9)*.6;ctx.moveTo(d.x+2,d.y);ctx.arc(d.x,d.y,1.6*d.s,0,Math.PI*2)}if(d.y>H){d.y=-10;d.x=Math.random()*W}if(d.x<-10)d.x=W}
+  const frameScale=Math.min(2.5,Math.max(.25,(FDT||1/60)*60));for(const d of wDrops){if(weather.k==='rain'){d.y+=16*d.s*frameScale;d.x-=3*d.s*frameScale;ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+3,d.y-14*d.s)}else{d.y+=1.6*d.s*frameScale;d.x+=Math.sin(t*2+d.s*9)*.6*frameScale;ctx.moveTo(d.x+2,d.y);ctx.arc(d.x,d.y,1.6*d.s,0,Math.PI*2)}if(d.y>H){d.y=-10;d.x=Math.random()*W}if(d.x<-10)d.x=W;if(d.x>W+10)d.x=-10}
   if(weather.k==='rain')ctx.stroke();else ctx.fill();
   if(weather.k==='rain'){ctx.fillStyle='rgba(120,140,180,.06)';ctx.fillRect(0,0,W,H)}}
 function drawTags(t){for(let i=0;i<N*N;i++){if(!takeable(i))continue;const o=ownerOf(i);if(o.kind==='none'||o.kind==='npc'||!o.kind||o.kind==='free')continue;
