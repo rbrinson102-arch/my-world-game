@@ -68,6 +68,7 @@ const patrolBlueBar=box(patrolCar,.34,1.5,0,.4,.14,.3,patrolBlue);
 patrolCar.position.set(20,.12,-55);
 scene.add(patrolCar);
 let patrolFlash=0;
+function applyArrest(){const seized=Math.floor(cash*.1);cash-=seized;rep=Math.max(0,rep-5);heat=0;wantedDecay=0;if(activeCar){activeCar=null;driveSpeed=0;avatar.visible=true;}avatar.position.set(0,0,5);patrolCar.position.set(20,.12,-55);$('heat').textContent='0';$('cash').textContent='$'+cash.toLocaleString();$('rep').textContent=String(rep).padStart(2,'0');persist();say('ARRESTED. 10% cash seized; 5 respect lost.');}
 function updatePolice(dt) {
  if (heat <= 0) return;
  patrolFlash += dt * 10;
@@ -78,6 +79,7 @@ function updatePolice(dt) {
  const dx = targetEntity.position.x - patrolCar.position.x;
  const dz = targetEntity.position.z - patrolCar.position.z;
  const distance = Math.hypot(dx, dz);
+ if (distance <= 4) { applyArrest(); return; }
  if (distance > 4) {
   const step = Math.min(distance, dt * 7);
   patrolCar.position.x += dx / distance * step;
