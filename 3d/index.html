@@ -136,6 +136,7 @@ buildingBounds.push({x:19,z:-20,hw:7.1,hd:5.1});
 function streetProp(x,z,type){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);if(type==='bin'){box(g,0,.55,0,.72,1.1,.72,mat(0x344b4b));box(g,0,1.12,0,.8,.12,.8,dark);box(g,0,.88,.38,.35,.22,.025,mat(0x9ba7a1))}if(type==='bench'){box(g,0,.62,0,1.9,.14,.62,mat(0x76563c));for(const x0 of [-.72,.72]){box(g,x0,.3,0,.12,.6,.12,storeTrim);box(g,x0,1.05,-.2,.12,.85,.12,storeTrim)}}if(type==='hydrant'){const red=mat(0xa9342e,.55);const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.65,10),red);base.position.y=.42;g.add(base);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.14,10),gold);cap.position.y=.82;g.add(cap);for(const side of [-1,1]){const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.25,8),red);nozzle.rotation.z=Math.PI/2;nozzle.position.set(side*.23,.55,0);g.add(nozzle)}}if(type==='lamp'){box(g,0,3,0,.12,6,.12,storeTrim);box(g,.38,5.85,0,.85,.12,.35,gold);const bulb=new THREE.PointLight(0xffd39a,1.3,13);bulb.position.set(.38,5.6,0);g.add(bulb);streetLights.push(bulb)}return g}
 streetProp(10,-15,'bin');streetProp(28,-15,'bench');streetProp(10,-26,'hydrant');streetProp(28,-26,'lamp');streetProp(-10,15,'bin');streetProp(-28,15,'bench');streetProp(-10,26,'hydrant');streetProp(-28,26,'lamp');
 
+let characterSaved={};try{const appearanceRaw=localStorage.getItem('myblock3d');const appearanceData=appearanceRaw?JSON.parse(appearanceRaw):{};if(appearanceData&&typeof appearanceData==='object'&&!Array.isArray(appearanceData))characterSaved=appearanceData}catch(err){console.warn('Appearance save unavailable; using defaults.',err)}
 const avatar=new THREE.Group();scene.add(avatar);
 const fallbackAvatar=new THREE.Group();avatar.add(fallbackAvatar);
 const skin=mat(0x8d5d42,.78),skinLight=mat(0xa87354,.72),shirt=mat(0x182a38,.72),jacket=mat(0x202d3a,.7),pants=mat(0x20252d,.88),shoe=mat(0x101418,.48),sole=mat(0xb7b2a5,.8),hair=mat(0x171514,.95),metal=mat(0xb9a16b,.25,.82),white=mat(0xe6e4dc,.55),eyeMat=mat(0x17191c,.35);
@@ -172,12 +173,12 @@ const cap=new THREE.Group();headGroup.add(cap);
 sphere(cap,0,.205,0,.255,.105,.245,hair,18);
 box(cap,0,.17,.22,.32,.035,.24,hair);
 const capLogo=box(cap,0,.21,.251,.085,.065,.018,gold);
-const beardGroup=new THREE.Group();headGroup.add(beardGroup);sphere(beardGroup,0,-.17,.135,.16,.105,.13,hair);for(const side of [-1,1])sphere(beardGroup,side*.16,-.105,.105,.065,.13,.09,hair);beardGroup.visible=!!saved.beard;
-const hairFade=new THREE.Group();headGroup.add(hairFade);for(const side of [-1,1]){sphere(hairFade,side*.18,.12,0,.075,.105,.2,hair,12);for(let row=0;row<3;row++)box(hairFade,side*.19,.09-row*.045,.17,.045,.012,.035,skinLight)}hairFade.visible=saved.hairStyle==='fade';cap.visible=!hairFade.visible;
+const beardGroup=new THREE.Group();headGroup.add(beardGroup);sphere(beardGroup,0,-.17,.135,.16,.105,.13,hair);for(const side of [-1,1])sphere(beardGroup,side*.16,-.105,.105,.065,.13,.09,hair);beardGroup.visible=!!characterSaved.beard;
+const hairFade=new THREE.Group();headGroup.add(hairFade);for(const side of [-1,1]){sphere(hairFade,side*.18,.12,0,.075,.105,.2,hair,12);for(let row=0;row<3;row++)box(hairFade,side*.19,.09-row*.045,.17,.045,.012,.035,skinLight)}hairFade.visible=characterSaved.hairStyle==='fade';cap.visible=!hairFade.visible;
 const drawstrings=new THREE.Group();torso.add(drawstrings);for(const side of [-1,1]){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.24,6),white);cord.position.set(side*.075,.28,.24);drawstrings.add(cord);sphere(drawstrings,side*.075,.15,.24,.025,.035,.025,gold,10)}
 box(torso,.25,.18,.239,.16,.16,.025,gold);
 const outfitSets=[{name:'MIDNIGHT',jacket:0x202d3a,shirt:0x182a38,pants:0x20252d,shoe:0x101418},{name:'ROYAL',jacket:0x263b69,shirt:0x101a31,pants:0x111722,shoe:0xf0eee6},{name:'STREET',jacket:0x7c2928,shirt:0x2b1718,pants:0x34302a,shoe:0x151515},{name:'LUXE',jacket:0xbbb39d,shirt:0x333b42,pants:0x252b31,shoe:0x9d8a62}];
-let outfitIndex=Number.isInteger(saved.outfitIndex)?((saved.outfitIndex%outfitSets.length)+outfitSets.length)%outfitSets.length:0;
+let outfitIndex=Number.isInteger(characterSaved.outfitIndex)?((saved.outfitIndex%outfitSets.length)+outfitSets.length)%outfitSets.length:0;
 function applyOutfit(){const o=outfitSets[outfitIndex];jacket.color.setHex(o.jacket);shirt.color.setHex(o.shirt);pants.color.setHex(o.pants);shoe.color.setHex(o.shoe)}
 function cycleOutfit(){outfitIndex=(outfitIndex+1)%outfitSets.length;applyOutfit();say('OUTFIT: '+outfitSets[outfitIndex].name);persist()}
 function toggleHair(){hairFade.visible=!hairFade.visible;cap.visible=!hairFade.visible;say('HAIRSTYLE: '+(hairFade.visible?'FADE':'CAP'));persist()}
