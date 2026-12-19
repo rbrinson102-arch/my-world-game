@@ -191,7 +191,7 @@ function toggleHair(){const styles=['cap','fade','locs'];hairStyle=styles[(style
 function syncAppearanceUI(){$('outfitBtn').textContent='OUTFIT: '+outfitSets[outfitIndex].name;$('hairBtn').textContent='HAIR: '+(hairStyle.toUpperCase());$('beardBtn').textContent='FACIAL HAIR: '+(beardGroup.visible?'ON':'OFF')}
 function toggleBeard(){beardGroup.visible=!beardGroup.visible;say('FACIAL HAIR: '+(beardGroup.visible?'ON':'OFF'));syncAppearanceUI();persist()}
 $('outfitBtn').onclick=()=>{outfitIndex=(outfitIndex+1)%outfitSets.length;applyOutfit();say('OUTFIT: '+outfitSets[outfitIndex].name);syncAppearanceUI();persist()};
-$('hairBtn').onclick=()=>{hairFade.visible=!hairFade.visible;cap.visible=!hairFade.visible;say('HAIRSTYLE: '+(hairFade.visible?'FADE':'CAP'));syncAppearanceUI();persist()};
+$('hairBtn').onclick=toggleHair;
 $('beardBtn').onclick=toggleBeard;
 applyOutfit();syncAppearanceUI();
 const legGroups=[],armGroups=[];
