@@ -243,7 +243,7 @@ const savedZ=Number.isFinite(saved.playerZ)?THREE.MathUtils.clamp(saved.playerZ,
 const savedYaw=Number.isFinite(saved.playerYaw)?saved.playerYaw:0;
 avatar.position.set(savedX,0,savedZ);avatar.rotation.y=savedYaw;yaw=savedYaw;
 if(Number.isInteger(saved.vehicleIndex)&&saved.vehicleIndex>=0&&saved.vehicleIndex<parkedCars.length){activeCar=parkedCars[saved.vehicleIndex];activeCar.position.set(savedX,.15,savedZ);activeCar.rotation.y=savedYaw;const bound=activeCar.userData.bound;if(bound){bound.x=savedX;bound.z=savedZ}avatar.visible=false;}renderer.domElement.addEventListener('click',()=>{if(!$('start').hidden&&$('start').style.display!=='none')return;renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-.05,Math.min(.65,pitch+e.movementY*.0016))});
-function completeMission(reward,respect,message){if(stage===2)addWantedLevel();const oldRank=careerRankIndex();cash+=reward;rep+=respect;stage=Math.min(4,stage+1);$('cash').textContent='
+function completeMission(reward,respect,message){if(stage===2)addWantedLevel();cash+=reward;rep+=respect;stage=Math.min(4,stage+1);$('cash').textContent='$'+cash.toLocaleString();$('rep').textContent=String(rep).padStart(2,'0');say(message);objective();persist()}
 function interact(){
  const local=pedestrians.map(p=>({p,d:avatar.position.distanceTo(p.group.position)})).filter(x=>x.d<3.4).sort((a,b)=>a.d-b.d)[0];
  if(!activeCar&&local){
@@ -266,7 +266,7 @@ function interact(){
   jobHistory.push({route:completedRoute,reward,completedAt:Date.now()});if(jobHistory.length>10)jobHistory.shift();
   cash+=reward;rep+=respectReward;sideJobs++;jobRoute=unlockedContractRoute();jobActive=false;
   $('cash').textContent='$'+cash.toLocaleString();$('rep').textContent=String(rep).padStart(2,'0');objective();persist();
-  const newRank=careerRankIndex();say(contractNames[completedRoute]+' complete. +
+  say(contractNames[completedRoute]+' complete. +$'+reward.toLocaleString()+' · +'+respectReward+' respect. Completed: '+sideJobs+(sideJobs===3?' · CROSS-DISTRICT RUN UNLOCKED':sideJobs===6?' · EASTSIDE PRIORITY UNLOCKED':''));
   return;
  }
  if(stage===0){if(avatar.position.distanceTo(pickup.position)>3.4){say('Move closer to the gold package.');return;}completeMission(0,0,'Package secured. Make the drop.');return;}
