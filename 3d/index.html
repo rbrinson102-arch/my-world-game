@@ -51,9 +51,54 @@ const ground=box(scene,0,-.35,0,260,.6,260,mat(0x66765f));ground.receiveShadow=t
 // Four avenue blocks with sidewalks, marked intersections and city furniture.
 for(let i=-2;i<=2;i++){box(scene,i*34,.01,0,13,.12,250,asphalt);box(scene,0,.015,i*34,250,.12,13,asphalt)}
 for(let x=-112;x<=112;x+=34)for(let z=-112;z<=112;z+=34){for(let k=-5;k<=5;k++){box(scene,x+k*.9,.09,z+7.5,.48,.025,.12,mat(0xd8d5bd));box(scene,x+k*.9,.09,z-7.5,.48,.025,.12,mat(0xd8d5bd))}}
+// Painted avenue center lines and stop bars give the streets a readable scale.
+const lanePaint=mat(0xd9c58b,.9),roadWhite=mat(0xe1e4df,.9);
+for(let lane=-2;lane<=2;lane++){
+ const c=lane*34;
+ for(let p=-108;p<=108;p+=15){
+  box(scene,c,.095,p, .16,.025,5.4,lanePaint);
+  box(scene,p,.095,c,5.4,.025,.16,lanePaint);
+ }
+ for(let cross=-2;cross<=2;cross++){
+  const q=cross*34;
+  box(scene,c-5.25,.105,q-7.05,.18,.035,1.15,roadWhite);
+  box(scene,c+5.25,.105,q+7.05,.18,.035,1.15,roadWhite);
+ }
+}
 const buildingMats=[0x777b80,0xb3a38b,0x5e6c72,0x927e6b,0x6d7772,0x4e5d68].map(c=>mat(c));
+const facadeTrim=[0xb78b5a,0x607d86,0x8d4e43,0x596b59].map(c=>mat(c,.65));
+const signMats=[0xd39b43,0x2d6c72,0x8c3f3b,0x425c7a].map(c=>mat(c,.48,.12));
 const blocks=[];const buildingBounds=[];
-for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(bz)<=0)continue;const cx=bx*34,cz=bz*34;for(let j=0;j<2;j++){const x=cx+(j?9:-9),z=cz+(rand()-.5)*12,w=9+rand()*5,d=10+rand()*5,h=9+rand()*23;buildingBounds.push({x,z,hw:w/2+.65,hd:d/2+.65});const b=box(scene,x,h/2,z,w,h,d,buildingMats[Math.floor(rand()*buildingMats.length)]);b.userData.building=true;for(let yy=2.2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.2;xx<w/2-0.4;xx+=2.1){const win=box(scene,x+xx,yy,z+d/2+.015,1.05,1.15,.04,glass);win.castShadow=false}box(scene,x,h+.12,z,w+.25,.2,d+.25,mat(0x343b40));box(scene,x,1.05,z+d/2+.07,1.5,2.1,.12,dark);box(scene,x,2.22,z+d/2+.14,1.35,.12,.1,gold);}}
+for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(bz)<=0)continue;const cx=bx*34,cz=bz*34;for(let j=0;j<2;j++){
+ const x=cx+(j?9:-9),z=cz+(rand()-.5)*12,w=9+rand()*5,d=10+rand()*5,h=9+rand()*23;
+ buildingBounds.push({x,z,hw:w/2+.65,hd:d/2+.65});
+ const b=box(scene,x,h/2,z,w,h,d,buildingMats[Math.floor(rand()*buildingMats.length)]);b.userData.building=true;
+ for(let yy=2.2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.2;xx<w/2-0.4;xx+=2.1){
+  const win=box(scene,x+xx,yy,z+d/2+.015,1.05,1.15,.04,glass);win.castShadow=false;
+  if(rand()>.28){const backWin=box(scene,x+xx,yy,z-d/2-.015,1.05,1.15,.04,glass);backWin.castShadow=false;}
+ }
+ box(scene,x,h+.12,z,w+.25,.2,d+.25,mat(0x343b40));
+ // Stronger roof silhouette and small rooftop mechanical details.
+ if(rand()>.42){
+  const unitX=x+(rand()-.5)*w*.42,unitZ=z+(rand()-.5)*d*.42;
+  box(scene,unitX,h+.48,unitZ,1.8,.55,1.35,mat(0x59636a,.82));
+  box(scene,unitX,h+.78,unitZ,1.45,.08,1.08,mat(0x879197,.72));
+  for(let vent=0;vent<3;vent++)box(scene,unitX-.48+vent*.48,h+.84,unitZ+.69,.06,.18,.04,dark);
+ }
+ // Ground-floor storefronts break up the repeated tower silhouettes.
+ if(rand()>.34){
+  const trim=facadeTrim[Math.floor(rand()*facadeTrim.length)],sign=signMats[Math.floor(rand()*signMats.length)];
+  box(scene,x,1.05,z+d/2+.07,1.5,2.1,.12,dark);
+  box(scene,x,2.22,z+d/2+.14,1.35,.12,.1,gold);
+  box(scene,x,3.15,z+d/2+.12,w*.72,.72,.2,sign);
+  box(scene,x,2.72,z+d/2+.22,w*.82,.12,.62,trim);
+  for(let panel=-1;panel<=1;panel++)box(scene,x+panel*w*.2,1.45,z+d/2+.105,w*.16,1.25,.08,glass);
+  for(let pier=-1;pier<=1;pier+=2)box(scene,x+pier*w*.39,1.8,z+d/2+.12,.18,2.8,.22,trim);
+ }else{
+  box(scene,x,1.05,z+d/2+.07,1.5,2.1,.12,dark);
+  box(scene,x,2.22,z+d/2+.14,1.35,.12,.1,gold);
+ }
+}}
 function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
 for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&rand()>.48)tree(x,z)}
 
