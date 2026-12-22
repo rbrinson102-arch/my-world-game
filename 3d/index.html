@@ -37,37 +37,8 @@ button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weig
 <script type="module">
 import * as THREE from "three";
 (()=> {
-try{
-const root=document.getElementById('game');
-const showBootError=(message)=>{
- const panel=document.createElement('div');
- panel.id='bootError';
- panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:16px;background:#24151a;color:#fff;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';
- panel.textContent='MY BLOCK could not start the 3D world.\\n'+message;
- document.body.appendChild(panel);
-};
-addEventListener('error',event=>showBootError((event.message||'Script error')+'\\n'+(event.filename||'')+':'+(event.lineno||'')));
-addEventListener('unhandledrejection',event=>showBootError('Startup promise failed: '+(event.reason?.stack||event.reason||'unknown')));
-
-const enterButton=document.getElementById('play');
-const startScreen=document.getElementById('start');
-if(enterButton&&startScreen){
- enterButton.addEventListener('click',event=>{
-  event.preventDefault();
-  startScreen.style.display='none';
-  if(!matchMedia('(max-width:700px)').matches){
-   try{renderer.domElement.requestPointerLock?.()}catch(error){}
-  }
-  const notice=document.getElementById('toast');
-  if(notice){notice.textContent='Welcome to Gold Center. The city is yours to explore.';notice.style.opacity='1'}
- });
-}
-if(!THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
-let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
-
 function startMobileFallback(reason){
- const canvas=document.createElement('canvas');canvas.id='mobileFallback';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none';root.appendChild(canvas);
+ const canvas=document.createElement('canvas');canvas.id='mobileFallback';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none';document.getElementById('game').appendChild(canvas);
  const ctx=canvas.getContext('2d');
  if(!ctx){const p=document.createElement('div');p.style.cssText='position:fixed;inset:0;background:#101923;color:white;z-index:99999;padding:30px;font:16px system-ui';p.textContent='This browser cannot start the game graphics. Open this page in Safari.';document.body.appendChild(p);return}
  let x=0,z=0,heading=0,step=0,packageTaken=false,delivered=false,last=0;
@@ -97,6 +68,35 @@ function startMobileFallback(reason){
  const panel=document.getElementById('bootError');if(panel)panel.remove();
  const toast=document.getElementById('toast');if(toast){toast.textContent='Mobile compatibility mode enabled';toast.style.opacity='1'}
 }
+try{
+const root=document.getElementById('game');
+const showBootError=(message)=>{
+ const panel=document.createElement('div');
+ panel.id='bootError';
+ panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:16px;background:#24151a;color:#fff;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';
+ panel.textContent='MY BLOCK could not start the 3D world.\\n'+message;
+ document.body.appendChild(panel);
+};
+addEventListener('error',event=>showBootError((event.message||'Script error')+'\\n'+(event.filename||'')+':'+(event.lineno||'')));
+addEventListener('unhandledrejection',event=>showBootError('Startup promise failed: '+(event.reason?.stack||event.reason||'unknown')));
+
+const enterButton=document.getElementById('play');
+const startScreen=document.getElementById('start');
+if(enterButton&&startScreen){
+ enterButton.addEventListener('click',event=>{
+  event.preventDefault();
+  startScreen.style.display='none';
+  if(!matchMedia('(max-width:700px)').matches){
+   try{renderer.domElement.requestPointerLock?.()}catch(error){}
+  }
+  const notice=document.getElementById('toast');
+  if(notice){notice.textContent='Welcome to Gold Center. The city is yours to explore.';notice.style.opacity='1'}
+ });
+}
+if(!THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
+let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
+
 
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
 const isMobile=matchMedia('(max-width:700px)').matches;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});}catch(graphicsError){if(isMobile){startMobileFallback(graphicsError);return;}throw graphicsError;}renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);Object.assign(renderer.domElement.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',zIndex:'0',touchAction:'none'});
@@ -420,6 +420,6 @@ updatePolice(dt);
 pickup.rotation.y+=dt*.6;drop.rotation.y-=dt*.7;cashMarker.rotation.y+=dt*.7;garageMarker.rotation.y-=dt*.55;trafficCars.forEach(t=>{t.group.position.z+=t.speed*dt;if(t.group.position.z>118)t.group.position.z=-118;if(t.group.position.z< -118)t.group.position.z=118});pedestrians.forEach(p=>{p.phase+=dt*5;const step=dt*1.15*p.direction;const nx=p.group.position.x+(p.axis==='x'?step:0),nz=p.group.position.z+(p.axis==='z'?step:0);if(Math.abs((p.axis==='x'?nx-p.originX:nz-p.originZ))>7){p.direction*=-1;}else{const blocked=buildingBounds.some(b=>Math.abs(nx-b.x)<b.hw+.45&&Math.abs(nz-b.z)<b.hd+.45);if(blocked)p.direction*=-1;else{p.group.position.x=nx;p.group.position.z=nz}}p.group.rotation.y=p.axis==='x'?(p.direction>0?Math.PI/2:-Math.PI/2):(p.direction>0?0:Math.PI);p.legs[0].rotation.x=Math.sin(p.phase)*.38;p.legs[1].rotation.x=-Math.sin(p.phase)*.38}); if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
 $('heat').textContent=heat+' ★';drawRadar();renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-}catch(error){if(matchMedia('(max-width:700px)').matches&&typeof startMobileFallback==='function'){console.error('3D startup failed; switching to mobile compatibility mode.',error);startMobileFallback(error?.message||'3D startup error')}else{const panel=document.getElementById('bootError')||document.createElement('div');panel.id='bootError';panel.style.cssText='position:fixed;z-index:99999;inset:15% 12px auto;padding:16px;background:#24151a;color:white;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='MY BLOCK startup stopped:\\n'+(error?.stack||error);document.body.appendChild(panel)}}
+}catch(error){if(matchMedia('(max-width:700px)').matches){console.error('3D startup failed; switching to mobile compatibility mode.',error);startMobileFallback((error?.name||'Error')+': '+(error?.message||String(error)))}else{const panel=document.getElementById('bootError')||document.createElement('div');panel.id='bootError';panel.style.cssText='position:fixed;z-index:99999;inset:15% 12px auto;padding:16px;background:#24151a;color:white;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='MY BLOCK startup stopped:\\n'+(error?.stack||error);document.body.appendChild(panel)}}
 })();
 </script></body></html>
