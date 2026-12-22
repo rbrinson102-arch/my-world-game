@@ -65,8 +65,41 @@ if(enterButton&&startScreen){
 if(!THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
 let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
+
+function startMobileFallback(reason){
+ const canvas=document.createElement('canvas');canvas.id='mobileFallback';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none';root.appendChild(canvas);
+ const ctx=canvas.getContext('2d');
+ if(!ctx){const p=document.createElement('div');p.style.cssText='position:fixed;inset:0;background:#101923;color:white;z-index:99999;padding:30px;font:16px system-ui';p.textContent='This browser cannot start the game graphics. Open this page in Safari.';document.body.appendChild(p);return}
+ let x=0,z=0,heading=0,step=0,packageTaken=false,delivered=false,last=0;
+ const keys={up:false,down:false,left:false,right:false};
+ const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0)};resize();addEventListener('resize',resize);
+ function move(dx,dz){x=Math.max(-105,Math.min(105,x+dx));z=Math.max(-105,Math.min(105,z+dz));step++}
+ function draw(){
+  const w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#18252b';ctx.fillRect(0,0,w,h);
+  // Street grid and building blocks, drawn in a perspective-like neighborhood view.
+  const horizon=h*.28;ctx.fillStyle='#66777a';ctx.fillRect(0,horizon,w,h-horizon);
+  ctx.fillStyle='#26343a';ctx.beginPath();ctx.moveTo(w*.39,horizon);ctx.lineTo(w*.61,horizon);ctx.lineTo(w*.95,h);ctx.lineTo(w*.05,h);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e6c77e';ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.moveTo(w*.5,horizon);ctx.lineTo(w*.5,h);ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<9;i++){const y=horizon+i*(h-horizon)/9;const scale=(y-horizon)/(h-horizon);const bw=30+scale*105;for(const side of [-1,1]){const bx=w/2+side*(w*.13+scale*w*.4);ctx.fillStyle=['#47545b','#59616a','#6b5b51','#3e5356'][i%4];ctx.fillRect(bx-bw/2,y-bw*.55,bw,bw*.55);ctx.fillStyle='#d9b66b';for(let k=0;k<3;k++)ctx.fillRect(bx-bw*.35+k*bw*.3,y-bw*.4,bw*.12,bw*.12)}}
+  const marker=(label,px,py,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(label,px,py-16)};
+  if(!packageTaken)marker('PICKUP',w*.34,h*.57,'#e8b75c');else if(!delivered)marker('DROP',w*.68,h*.48,'#59a9df');
+  ctx.fillStyle='#f2d18a';ctx.beginPath();ctx.arc(w/2,h*.74,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(w/2-4,h*.74+8,8,18);
+  ctx.fillStyle='rgba(7,13,21,.86)';ctx.fillRect(12,h-125,Math.min(w-24,300),105);ctx.fillStyle='#e8b75c';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('GOLD CENTER · MOBILE CITY',24,h-101);ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText(delivered?'DELIVERY COMPLETE':packageTaken?'Deliver to the blue marker':'Move to the gold marker and tap INTERACT',24,h-76);ctx.fillStyle='#c5ced4';ctx.font='11px system-ui';ctx.fillText('Touch arrows to move · INTERACT to progress',24,h-53);
+  requestAnimationFrame(draw)
+ }
+ draw();
+ const bind=(id,key)=>{const b=document.getElementById(id);if(!b)return;b.addEventListener('touchstart',e=>{e.preventDefault();keys[key]=true},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();keys[key]=false},{passive:false});b.addEventListener('click',()=>{keys[key]=!keys[key]})};
+ bind('up','up');bind('down','down');bind('left','left');bind('right','right');
+ const loop=()=>{if(keys.up)move(0,-.6);if(keys.down)move(0,.6);if(keys.left)move(-.6,0);if(keys.right)move(.6,0);requestAnimationFrame(loop)};loop();
+ const interact=()=>{if(!packageTaken){packageTaken=true;document.getElementById('missionText').textContent='Package collected. Deliver it to the blue marker.'}else if(!delivered){delivered=true;document.getElementById('missionTitle').textContent='First delivery complete';document.getElementById('missionText').textContent='You completed the opening objective.';document.getElementById('cash').textContent='$3,100';document.getElementById('rep').textContent='03'}};
+ document.getElementById('touchInteract')?.addEventListener('click',interact);
+ document.getElementById('play')?.addEventListener('click',()=>{document.getElementById('start').style.display='none'});
+ const panel=document.getElementById('bootError');if(panel)panel.remove();
+ const toast=document.getElementById('toast');if(toast){toast.textContent='Mobile compatibility mode enabled';toast.style.opacity='1'}
+}
+
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
-const isMobile=matchMedia('(max-width:700px)').matches;const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);Object.assign(renderer.domElement.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',zIndex:'0',touchAction:'none'});
+const isMobile=matchMedia('(max-width:700px)').matches;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});}catch(graphicsError){if(isMobile){startMobileFallback(graphicsError);return;}throw graphicsError;}renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);Object.assign(renderer.domElement.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',zIndex:'0',touchAction:'none'});
 const hemi=new THREE.HemisphereLight(0xd9ecff,0x39423b,2.0);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffdfad,3.2);sun.position.set(-45,75,25);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const asphalt=mat(0x303940),sidewalk=mat(0x999b91),concrete=mat(0x9b9d98),glass= new THREE.MeshStandardMaterial({color:0x263f50,roughness:.22,metalness:.5}),dark=mat(0x171e26),gold=mat(0xe7b34e,.3,.35);
