@@ -34,11 +34,11 @@ button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weig
 <div id="toast"></div><div id="radar" aria-label="City radar"><canvas id="radarCanvas" width="180" height="180"></canvas></div><div id="mobile"><div class="pad"><button class="empty" tabindex="-1"> </button><button id="up">▲</button><button class="empty" tabindex="-1"> </button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><button id="touchInteract">INTERACT · E</button><button id="touchVehicle">ENTER / EXIT · F</button></div>
 <div id="start"><div class="panel"><div class="kicker">A NEW CITY. A NEW EMPIRE.</div><h1>THIS IS<br><span>YOUR BLOCK.</span></h1><p>A third-person 3D open-world foundation. Explore a living street grid, move through a grounded city, and complete your first street-level objective. This is a separate 3D build; your existing character saves are not overwritten.</p><button id="play">ENTER THE CITY</button><p class="sub">DESKTOP: WASD + MOUSE · CLICK TO CAPTURE CAMERA · ESC TO RELEASE</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
+<script type="module">
+import * as THREE from "three";
 (()=> {
 const root=document.getElementById('game');
-if(!window.THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
+if(!THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
 let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
