@@ -291,7 +291,7 @@ if(Number.isInteger(saved.vehicleIndex)&&saved.vehicleIndex>=0&&saved.vehicleInd
 // Touch-drag camera look for phones; movement buttons remain independent.
 let touchLookId=null,touchLookX=0,touchLookY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='touch'||!$('start').hidden===false)return;
+ if(e.pointerType!=='touch'||$('start').style.display!=='none')return;
  touchLookId=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;
  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(err){}
 });
