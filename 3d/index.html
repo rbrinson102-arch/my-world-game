@@ -101,6 +101,21 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(
 }}
 function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
 for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&rand()>.48)tree(x,z)}
+// Distant skyline: low-cost silhouettes beyond the playable blocks make the city
+// feel connected to a larger urban region without adding collision or AI overhead.
+const skylineMats=[0x53636b,0x465761,0x65747a,0x4b5b64].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0}));
+for(let i=0;i<24;i++){
+ const a=(i/24)*Math.PI*2+(rand()-.5)*.11;
+ const radius=166+rand()*24;
+ const w=7+rand()*9,d=8+rand()*10,h=20+rand()*48;
+ const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
+ const tower=box(scene,x,h/2-.35,z,w,h,d,skylineMats[i%skylineMats.length]);
+ tower.castShadow=false;tower.receiveShadow=false;
+ if(rand()>.62){
+  const cap=box(scene,x,h+.05,z,w*.58,.5,d*.58,skylineMats[(i+1)%skylineMats.length]);
+  cap.castShadow=false;cap.receiveShadow=false;
+ }
+}
 
 const carPaint=[0x273b50,0x777b80,0x8d2928,0x202326,0xb7b5aa,0x344b3c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.34,metalness:.62}));
 const patrolCar = new THREE.Group();
