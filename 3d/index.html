@@ -103,14 +103,16 @@ if(enterButton&&startScreen){
 }
 if(!THREE){document.getElementById('missionText').textContent='3D engine could not load. Check your connection and refresh.';return}
 let worldSeed=0x4d59424c;function rand(){worldSeed=(worldSeed*1664525+1013904223)>>>0;return worldSeed/4294967296;}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,65,230);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a29);scene.fog=new THREE.Fog(0x111a29,58,205);
 
 
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);
-const isMobile=matchMedia('(max-width:700px)').matches;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});}catch(graphicsError){if(isMobile){startMobileFallback(graphicsError);return;}throw graphicsError;}renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);Object.assign(renderer.domElement.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',zIndex:'0',touchAction:'none'});
-const hemi=new THREE.HemisphereLight(0xd9ecff,0x39423b,2.0);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffdfad,3.2);sun.position.set(-45,75,25);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const isMobile=matchMedia('(max-width:700px)').matches;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});}catch(graphicsError){if(isMobile){startMobileFallback(graphicsError);return;}throw graphicsError;}renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;root.appendChild(renderer.domElement);Object.assign(renderer.domElement.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',zIndex:'0',touchAction:'none'});
+const hemi=new THREE.HemisphereLight(0x8199bd,0x171b22,.78);scene.add(hemi);const sun=new THREE.DirectionalLight(0x9eb8e8,1.15);sun.position.set(-45,75,25);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const asphalt=mat(0x303940),sidewalk=mat(0x999b91),concrete=mat(0x9b9d98),glass= new THREE.MeshStandardMaterial({color:0x263f50,roughness:.22,metalness:.5}),dark=mat(0x171e26),gold=mat(0xe7b34e,.3,.35);
+const asphalt=mat(0x20262d,.96),sidewalk=mat(0x777b7d,.94),concrete=mat(0x777a7c,.92),glass=new THREE.MeshStandardMaterial({color:0x172b3c,roughness:.18,metalness:.62,emissive:0x07111b,emissiveIntensity:.22}),dark=mat(0x11161c,.86),gold=mat(0xc18a3d,.34,.42);
+const litWindow=new THREE.MeshStandardMaterial({color:0xf0c77b,roughness:.34,metalness:.08,emissive:0xffb84d,emissiveIntensity:.72});
+const warmLamp=new THREE.PointLight(0xffbd72,22,20,2);
 function box(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=box(scene,0,-.35,0,260,.6,260,mat(0x66765f));ground.receiveShadow=true;
 // Four avenue blocks with sidewalks, marked intersections and city furniture.
@@ -139,8 +141,8 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(
  buildingBounds.push({x,z,hw:w/2+.65,hd:d/2+.65});
  const b=box(scene,x,h/2,z,w,h,d,buildingMats[Math.floor(rand()*buildingMats.length)]);b.userData.building=true;
  for(let yy=2.2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.2;xx<w/2-0.4;xx+=2.1){
-  const win=box(scene,x+xx,yy,z+d/2+.015,1.05,1.15,.04,glass);win.castShadow=false;
-  if(rand()>.28){const backWin=box(scene,x+xx,yy,z-d/2-.015,1.05,1.15,.04,glass);backWin.castShadow=false;}
+  const win=box(scene,x+xx,yy,z+d/2+.015,1.05,1.15,.04,rand()>.68?litWindow:glass);win.castShadow=false;
+  if(rand()>.28){const backWin=box(scene,x+xx,yy,z-d/2-.015,1.05,1.15,.04,rand()>.7?litWindow:glass);backWin.castShadow=false;}
  }
  box(scene,x,h+.12,z,w+.25,.2,d+.25,mat(0x343b40));
  // Stronger roof silhouette and small rooftop mechanical details.
@@ -166,6 +168,22 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(
 }}
 function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
 for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&rand()>.48)tree(x,z)}
+// Night-city lighting pass: practical street lamps, warm pools of light, and darker architectural materials.
+const lampMetal=mat(0x20262c,.48,.72),lampGlow=new THREE.MeshStandardMaterial({color:0xffd39a,emissive:0xffa84d,emissiveIntensity:2.1});
+for(let axis=-2;axis<=2;axis++)for(let p=-102;p<=102;p+=34){
+ const x=axis*34,z=p;
+ for(const side of [-1,1]){
+  const lx=x+side*8.1,lz=z+14;
+  const pole=box(scene,lx,3.2,lz,.13,6.4,.13,lampMetal);
+  const arm=box(scene,lx-side*.65,6.25,lz,.95,.12,.12,lampMetal);
+  const head=box(scene,lx-side*1.08,6.12,lz,.72,.16,.32,lampGlow);
+  pole.castShadow=false;arm.castShadow=false;head.castShadow=false;
+  if(!isMobile){const light=new THREE.PointLight(0xffbd79,13,17,2);light.position.set(lx-side*1.05,5.95,lz);scene.add(light);}
+ }
+}
+const roadWash=new THREE.Mesh(new THREE.PlaneGeometry(250,250),new THREE.MeshBasicMaterial({color:0x101720,transparent:true,opacity:.12}));
+roadWash.rotation.x=-Math.PI/2;roadWash.position.y=-.035;scene.add(roadWash);
+
 // Distant skyline: low-cost silhouettes beyond the playable blocks make the city
 // feel connected to a larger urban region without adding collision or AI overhead.
 const skylineMats=[0x53636b,0x465761,0x65747a,0x4b5b64].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,metalness:0}));
