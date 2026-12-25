@@ -165,6 +165,39 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(
   box(scene,x,1.05,z+d/2+.07,1.5,2.1,.12,dark);
   box(scene,x,2.22,z+d/2+.14,1.35,.12,.1,gold);
  }
+ // Architectural depth pass: recessed window frames, concrete floor bands, balconies and fire escapes.
+ const facade=facadeTrim[Math.floor(rand()*facadeTrim.length)];
+ for(let floor=3.1;floor<h-1;floor+=5.2){
+  box(scene,x,floor,z+d/2+.09,w+.12,.16,.16,facade);
+  if(rand()>.42){
+   const balconyX=x+(rand()-.5)*w*.42;
+   box(scene,balconyX,floor-.72,z+d/2+.48,2.15,.12,.82,concrete);
+   box(scene,balconyX,floor-.25,z+d/2+.86,2.15,.08,.08,lampMetal);
+   for(let rail=-4;rail<=4;rail++)box(scene,balconyX+rail*.24,floor-.49,z+d/2+.86,.035,.42,.035,lampMetal);
+  }
+ }
+ // Vertical fire escape on a subset of buildings, with landings and ladders.
+ if(rand()>.56){
+  const sideX=x+w/2+.16;
+  for(let level=1;level<Math.min(4,Math.floor(h/4));level++){
+   const fy=level*3.7;
+   box(scene,sideX,fy,z,1.15,.12,d*.72,mat(0x343b40,.72,.55));
+   for(const edge of [-1,1]){
+    box(scene,sideX+edge*.52,fy+.42,z, .07,.84,d*.72,lampMetal);
+   }
+   box(scene,sideX,fy+.42,z+d*.36,1.1,.84,.07,lampMetal);
+   box(scene,sideX,fy+.42,z-d*.36,1.1,.84,.07,lampMetal);
+  }
+  for(let level=0;level<Math.min(3,Math.floor(h/4));level++){
+   const fy=level*3.7+1.8;
+   box(scene,sideX+.62,fy,z, .07,3.6,.07,lampMetal);
+   for(let rung=0;rung<8;rung++)box(scene,sideX+.62,fy-1.55+rung*.44,z,.07,.045,.9,lampMetal);
+  }
+ }
+ // Parapets and rooftop utility clutter make rooflines less repetitive.
+ for(const edge of [-1,1]){
+  box(scene,x+edge*(w/2-.08),h+.48,z,dark===null?0.08:.12,.65,d*.92,facade);
+ }
 }}
 function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
 for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&rand()>.48)tree(x,z)}
