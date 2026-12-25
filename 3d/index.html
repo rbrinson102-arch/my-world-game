@@ -34,10 +34,10 @@ button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weig
 <div id="toast"></div><div id="radar" aria-label="City radar"><canvas id="radarCanvas" width="180" height="180"></canvas></div><div id="mobile"><div class="pad"><button class="empty" tabindex="-1"> </button><button id="up">▲</button><button class="empty" tabindex="-1"> </button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><button id="touchInteract">INTERACT · E</button><button id="touchVehicle">ENTER / EXIT · F</button></div>
 <div id="start"><div class="panel"><div class="kicker">A NEW CITY. A NEW EMPIRE.</div><h1>THIS IS<br><span>YOUR BLOCK.</span></h1><p>A third-person 3D open-world foundation. Explore a living street grid, move through a grounded city, and complete your first street-level objective. This is a separate 3D build; your existing character saves are not overwritten.</p><button id="play">ENTER THE CITY</button><p class="sub">DESKTOP: WASD + MOUSE · CLICK TO CAPTURE CAMERA · ESC TO RELEASE</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from "three";
-(()=> {
-function startMobileFallback(reason){
+<script>
+window.__MYBLOCK_3D_READY=false;window.__MYBLOCK_FALLBACK_STARTED=false;
+window.startMobileFallback=function(reason){
+ if(window.__MYBLOCK_FALLBACK_STARTED)return;window.__MYBLOCK_FALLBACK_STARTED=true;document.getElementById('start')?.remove();
  const canvas=document.createElement('canvas');canvas.id='mobileFallback';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none';document.getElementById('game').appendChild(canvas);
  const ctx=canvas.getContext('2d');
  if(!ctx){const p=document.createElement('div');p.style.cssText='position:fixed;inset:0;background:#101923;color:white;z-index:99999;padding:30px;font:16px system-ui';p.textContent='This browser cannot start the game graphics. Open this page in Safari.';document.body.appendChild(p);return}
@@ -64,10 +64,16 @@ function startMobileFallback(reason){
  const loop=()=>{if(keys.up)move(0,-.6);if(keys.down)move(0,.6);if(keys.left)move(-.6,0);if(keys.right)move(.6,0);requestAnimationFrame(loop)};loop();
  const interact=()=>{if(!packageTaken){packageTaken=true;document.getElementById('missionText').textContent='Package collected. Deliver it to the blue marker.'}else if(!delivered){delivered=true;document.getElementById('missionTitle').textContent='First delivery complete';document.getElementById('missionText').textContent='You completed the opening objective.';document.getElementById('cash').textContent='$3,100';document.getElementById('rep').textContent='03'}};
  document.getElementById('touchInteract')?.addEventListener('click',interact);
- document.getElementById('play')?.addEventListener('click',()=>{document.getElementById('start').style.display='none'});
+ 
  const panel=document.getElementById('bootError');if(panel)panel.remove();
  const toast=document.getElementById('toast');if(toast){toast.textContent='Mobile compatibility mode enabled';toast.style.opacity='1'}
-}
+};
+document.getElementById('play')?.addEventListener('click',()=>{document.getElementById('start')?.remove();if(!window.__MYBLOCK_3D_READY)setTimeout(()=>{if(!window.__MYBLOCK_3D_READY)window.startMobileFallback('3D engine did not finish loading')},1200)});
+setTimeout(()=>{if(!window.__MYBLOCK_3D_READY&&!window.__MYBLOCK_FALLBACK_STARTED)window.startMobileFallback('Three.js module did not load in time')},5000);
+</script>
+<script type="module">
+import * as THREE from "three";
+(()=> {
 try{
 const root=document.getElementById('game');
 const showBootError=(message)=>{
@@ -419,7 +425,7 @@ coolWanted(dt);
 updatePolice(dt);
 pickup.rotation.y+=dt*.6;drop.rotation.y-=dt*.7;cashMarker.rotation.y+=dt*.7;garageMarker.rotation.y-=dt*.55;trafficCars.forEach(t=>{t.group.position.z+=t.speed*dt;if(t.group.position.z>118)t.group.position.z=-118;if(t.group.position.z< -118)t.group.position.z=118});pedestrians.forEach(p=>{p.phase+=dt*5;const step=dt*1.15*p.direction;const nx=p.group.position.x+(p.axis==='x'?step:0),nz=p.group.position.z+(p.axis==='z'?step:0);if(Math.abs((p.axis==='x'?nx-p.originX:nz-p.originZ))>7){p.direction*=-1;}else{const blocked=buildingBounds.some(b=>Math.abs(nx-b.x)<b.hw+.45&&Math.abs(nz-b.z)<b.hd+.45);if(blocked)p.direction*=-1;else{p.group.position.x=nx;p.group.position.z=nz}}p.group.rotation.y=p.axis==='x'?(p.direction>0?Math.PI/2:-Math.PI/2):(p.direction>0?0:Math.PI);p.legs[0].rotation.x=Math.sin(p.phase)*.38;p.legs[1].rotation.x=-Math.sin(p.phase)*.38}); if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
 $('heat').textContent=heat+' ★';drawRadar();renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-}catch(error){if(matchMedia('(max-width:700px)').matches){console.error('3D startup failed; switching to mobile compatibility mode.',error);startMobileFallback((error?.name||'Error')+': '+(error?.message||String(error)))}else{const panel=document.getElementById('bootError')||document.createElement('div');panel.id='bootError';panel.style.cssText='position:fixed;z-index:99999;inset:15% 12px auto;padding:16px;background:#24151a;color:white;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='MY BLOCK startup stopped:\\n'+(error?.stack||error);document.body.appendChild(panel)}}
+window.__MYBLOCK_3D_READY=true;animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}catch(error){if(matchMedia('(max-width:700px)').matches){console.error('3D startup failed; switching to mobile compatibility mode.',error);window.startMobileFallback((error?.name||'Error')+': '+(error?.message||String(error)))}else{const panel=document.getElementById('bootError')||document.createElement('div');panel.id='bootError';panel.style.cssText='position:fixed;z-index:99999;inset:15% 12px auto;padding:16px;background:#24151a;color:white;border:2px solid #ff6b6b;border-radius:12px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='MY BLOCK startup stopped:\\n'+(error?.stack||error);document.body.appendChild(panel)}}
 })();
 </script></body></html>
