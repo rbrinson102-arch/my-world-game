@@ -33,7 +33,7 @@ button{border:0;border-radius:9px;background:var(--gold);color:#111722;font-weig
 <div id="customize"><h3>YOUR LOOK</h3><button id="outfitBtn">OUTFIT</button><button id="hairBtn">HAIR</button><button id="beardBtn">FACIAL HAIR</button><small>Change your character anytime. Choices save on this device.</small></div>
 <div id="toast"></div><div id="radar" aria-label="City radar"><canvas id="radarCanvas" width="180" height="180"></canvas></div><div id="mobile"><div class="pad"><button class="empty" tabindex="-1"> </button><button id="up">▲</button><button class="empty" tabindex="-1"> </button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><button id="touchInteract">INTERACT · E</button><button id="touchVehicle">ENTER / EXIT · F</button></div>
 <div id="start"><div class="panel"><div class="kicker">A NEW CITY. A NEW EMPIRE.</div><h1>THIS IS<br><span>YOUR BLOCK.</span></h1><p>A third-person 3D open-world foundation. Explore a living street grid, move through a grounded city, and complete your first street-level objective. This is a separate 3D build; your existing character saves are not overwritten.</p><button id="play">ENTER THE CITY</button><p class="sub">DESKTOP: WASD + MOUSE · CLICK TO CAPTURE CAMERA · ESC TO RELEASE</p></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 window.__MYBLOCK_3D_READY=false;window.__MYBLOCK_FALLBACK_STARTED=false;
 window.startMobileFallback=function(reason){
@@ -73,9 +73,23 @@ setTimeout(()=>{if(!window.__MYBLOCK_3D_READY&&!window.__MYBLOCK_FALLBACK_STARTE
 </script>
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 (()=> {
 try{
 const root=document.getElementById('game');
+// Production asset bridge: high-detail .glb models can replace procedural placeholders
+// without changing mission, collision, save, or interaction systems.
+const assetLoader=new GLTFLoader();
+const loadedAssetCache=new Map();
+async function loadWorldAsset(url,{position=[0,0,0],rotation=[0,0,0],scale=1,parent=scene}={}){
+ if(loadedAssetCache.has(url)){const clone=loadedAssetCache.get(url).clone(true);clone.position.set(...position);clone.rotation.set(...rotation);clone.scale.setScalar(scale);parent.add(clone);return clone;}
+ const gltf=await assetLoader.loadAsync(url);
+ const model=gltf.scene;
+ model.position.set(...position);model.rotation.set(...rotation);model.scale.setScalar(scale);
+ model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;if(node.material)node.material.needsUpdate=true;}});
+ parent.add(model);loadedAssetCache.set(url,model);return model;
+}
+
 function $(id){return document.getElementById(id)}
 
 const showBootError=(message)=>{
