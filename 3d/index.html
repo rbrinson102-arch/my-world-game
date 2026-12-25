@@ -76,7 +76,7 @@ import * as THREE from "three";
 (()=> {
 try{
 const root=document.getElementById('game');
-const $=id=>document.getElementById(id);
+function $(id){return document.getElementById(id)}
 
 const showBootError=(message)=>{
  const panel=document.createElement('div');
