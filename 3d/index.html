@@ -234,18 +234,18 @@ for(let z=-102;z<=102;z+=34){parkedCar(-5.5,z+4,(z%68===0?0:Math.PI),Math.abs(z/
 
 // Ambient traffic on the main north-south avenue. These are visual city actors, not enterable cars.
 const trafficCars=[];
-for(let i=0;i<4;i++){
+for(let i=0;i<6;i++){
  const g=new THREE.Group(),paint=carPaint[(i+2)%carPaint.length];
  box(g,0,.62,0,1.95,.7,4.1,paint);box(g,0,1.12,-.08,1.62,.66,2.2,glass);
  for(const side of [-1,1]){for(const zz of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,12),dark);w.rotation.z=Math.PI/2;w.position.set(side*.98,.36,zz);g.add(w)}box(g,side*.58,.72,2.07,.34,.16,.05,mat(0xffe5a6,.25));box(g,side*.58,.72,-2.07,.34,.16,.05,mat(0xd43d35,.25))}
- const lane=i%2===0?-2.35:2.35;g.position.set(lane,.12,-90+i*55);g.rotation.y=i%2===0?0:Math.PI;scene.add(g);
+ const lane=i%2===0?-2.35:2.35;g.position.set(lane,.12,-105+i*42);g.rotation.y=i%2===0?0:Math.PI;scene.add(g);
  trafficCars.push({group:g,speed:i%2===0?8:-6.5,lane});
 }
 
 // Pedestrians give the streets a first layer of life. They follow short sidewalk loops.
 const pedestrians=[];
 const npcShirts=[0x263d55,0x744238,0x455b43,0x5c4b70,0x9a7846,0x34383d].map(c=>mat(c,.82));
-for(let i=0;i<14;i++){
+for(let i=0;i<20;i++){
  const npc=new THREE.Group();const x=-92+rand()*184,z=-92+rand()*184;
  const shirtMat=npcShirts[i%npcShirts.length],skinMat=mat([0x8c5b42,0xb77d5a,0x684532,0xd0a17d][i%4]);
  box(npc,0,1.35,0,.48,.72,.28,shirtMat);
