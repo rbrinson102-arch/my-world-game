@@ -6102,10 +6102,10 @@ async function sendReport(){const n=(($('rpName')||{}).value||'').trim(),w=(($('
   if(!window.__contracts||!window.__contracts.report){toast('Reports work on the public game link.',2.4);return}
   try{await lbEnsure();const r=await window.__contracts.report(save.lbId,save.lbSecret,n,w,'');toast(({ok:'Report sent. Thank you.',nobody:'No player with that name.',self:'That\'s you.',slow:'Five reports a day is the limit.',dup:'You already reported them today.'})[r]||'Didn\'t go through.',3);if(r==='ok'&&$('rpName'))$('rpName').value=''}catch(e){toast('Can\'t reach the server right now.',2.4)}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.report)sendReport()});
-(function ageGate(){let ok=0;try{ok=localStorage.getItem('uws-18')}catch(e){}if(ok)return;
+(function ageGate(){let ok=0;try{ok=localStorage.getItem('uws-18')}catch(e){}const launch3D=()=>location.replace('/my-world-game/3d/?v=8.42');if(ok){launch3D();return;}
   const mk=()=>{const d=document.createElement('div');d.id='ageGate';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0b0d;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif';
     d.innerHTML='<div style="max-width:380px"><h2 style="margin:0 0 10px">My Block</h2><p style="line-height:1.45">This is a fictional crime game for adults 18 and older. Every person, gang, business and event is made up. Never use it to plan, brag about, or do anything illegal in real life, or to threaten or harass real people. Players who do can be reported and removed.</p><button id="ageYes" style="width:100%;padding:14px;font-size:16px;border-radius:10px;border:0;background:#c8a24a;color:#111;font-weight:700;margin-top:8px">I\'m 18 or older. I understand.</button><p style="font-size:12px;opacity:.7;margin-top:12px">Under 18? Please close this page.</p></div>';
-    document.body.appendChild(d);d.querySelector('#ageYes').onclick=()=>{try{localStorage.setItem('uws-18','1')}catch(e){}d.remove()}};
+    document.body.appendChild(d);d.querySelector('#ageYes').onclick=()=>{try{localStorage.setItem('uws-18','1')}catch(e){}launch3D()}};
   if(document.body)mk();else document.addEventListener('DOMContentLoaded',mk)})();
 function netRowsRender(el,row){if(save.mode!=='crook')return;const h=document.createElement('b');h.textContent='The network: who has it';h.style.marginTop='6px';el.appendChild(h);
   const btns=html=>{const d=document.createElement('div');d.className='btnrow';d.innerHTML=html;el.appendChild(d)};
