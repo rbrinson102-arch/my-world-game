@@ -139,6 +139,7 @@ const hemi=new THREE.HemisphereLight(0x8199bd,0x171b22,.78);scene.add(hemi);cons
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const asphalt=mat(0x20262d,.96),sidewalk=mat(0x777b7d,.94),concrete=mat(0x777a7c,.92),glass=new THREE.MeshStandardMaterial({color:0x172b3c,roughness:.18,metalness:.62,emissive:0x07111b,emissiveIntensity:.22}),dark=mat(0x11161c,.86),gold=mat(0xc18a3d,.34,.42);
 const litWindow=new THREE.MeshStandardMaterial({color:0xf0c77b,roughness:.34,metalness:.08,emissive:0xffb84d,emissiveIntensity:.72});
+const lampMetal=mat(0x20262c,.48,.72),lampGlow=new THREE.MeshStandardMaterial({color:0xffd39a,emissive:0xffa84d,emissiveIntensity:2.1});
 const warmLamp=new THREE.PointLight(0xffbd72,22,20,2);
 function box(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=box(scene,0,-.35,0,260,.6,260,mat(0x66765f));ground.receiveShadow=true;
@@ -252,7 +253,7 @@ for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(
 function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.5,7),mat(0x574331));trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0x42664b));crown.position.set(x,3.3,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown)}
 for(let x=-105;x<=105;x+=17)for(let z=-105;z<=105;z+=17){if(Math.abs(x%34)>8&&Math.abs(z%34)>8&&rand()>.48)tree(x,z)}
 // Night-city lighting pass: practical street lamps, warm pools of light, and darker architectural materials.
-const lampMetal=mat(0x20262c,.48,.72),lampGlow=new THREE.MeshStandardMaterial({color:0xffd39a,emissive:0xffa84d,emissiveIntensity:2.1});
+
 for(let axis=-2;axis<=2;axis++)for(let p=-102;p<=102;p+=34){
  const x=axis*34,z=p;
  for(const side of [-1,1]){
