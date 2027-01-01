@@ -287,3 +287,19 @@ The importer is committed but has not been executed against the live GIS service
 
 ### Change log addition
 - 2027-01-01 — Added GIS importer, usage guide, WGS84 coordinate-range checks and README links. Commits: 78d643c (initial), 5ce14bc (pagination/object ID fix), 2b80f1e (coordinate validation), 12c4995 (guide), and the subsequent README/handoff commits.
+
+
+## 19. Automated QA baseline (2027-01-01)
+
+Added GitHub Actions workflow `.github/workflows/validate.yml`:
+- Runs on pushes to main, pull requests to main, and manual dispatch.
+- Compiles the GIS importer with Python 3.11.
+- Checks syntax of the city-pack schema and current Goldsboro city-pack JSON.
+- Validates the Goldsboro city pack against JSON Schema Draft 2020-12 with format checks.
+- Uses read-only repository permissions.
+- This is a data/tooling baseline only. It does not test browser gameplay, mobile controls, saves, vehicles, police, network behavior, performance or deployment.
+
+The workflow has been committed but its first run result is not yet confirmed. Do not report the QA agent as fully operational until the workflow run succeeds and gameplay regression automation is added.
+
+### Change log addition
+- 2027-01-01 — Added GitHub Actions validation baseline for GIS importer syntax and city-pack schema/data validation. Workflow commit: d5db52d503952e6c34fcd9c13aec0daf5b4c7fbc. Importer cleanup commit recorded in GitHub history.
