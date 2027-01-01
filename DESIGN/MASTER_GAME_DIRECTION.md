@@ -303,3 +303,23 @@ The workflow has been committed but its first run result is not yet confirmed. D
 
 ### Change log addition
 - 2027-01-01 — Added GitHub Actions validation baseline for GIS importer syntax and city-pack schema/data validation. Workflow commit: d5db52d503952e6c34fcd9c13aec0daf5b4c7fbc. Importer cleanup commit recorded in GitHub history.
+
+
+## 20. GIS importer unit-test coverage (2027-01-01)
+
+Added offline tests at `tests/test_gis_importer.py` for:
+- ArcGIS offset pagination across a full page and a final short page;
+- duplicate object ID reporting;
+- invalid latitude and malformed coordinate detection;
+- rejection of an unexpected geometry type.
+
+Hardened coordinate validation in `tools/gis/import_arcgis.py`: longitude and latitude must both be numeric, finite, and within WGS84 bounds. This prevents malformed coordinate pairs from raising an unhandled type error or passing validation.
+
+Updated `.github/workflows/validate.yml` to run the offline unittest suite. Tests use mocked ArcGIS responses and do not call or modify the live GIS service.
+
+### Evidence and status
+- Importer hardening commit: f102a57f8b425bfa20a6e244bba805a73fecded3.
+- Unit-test file commit: 372ef71429e5c814a6d2501d1acf9762032c8e65.
+- CI workflow update commit: 70d0e6e6a2ef0513ad9c98cee4fed0ae37cf6886.
+- CI execution result: pending; do not claim these new tests passed until the workflow run for the new commit is checked.
+- Live GIS extraction, boundary clipping, coordinate transformation, and game integration remain pending.
