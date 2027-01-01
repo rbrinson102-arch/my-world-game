@@ -16,6 +16,8 @@ Goldsboro, North Carolina is the first city and proof environment. The game is d
 - [Master Game Direction and Astra Handoff](DESIGN/MASTER_GAME_DIRECTION.md)
 - [Agent Operating Model](DESIGN/AGENT_OPERATING_MODEL.md)
 - [Goldsboro GIS Source Register](world/GOLDSBORO_GIS_SOURCE_REGISTER.md)
+- [GIS Importer Guide](tools/gis/README.md)
+- [GIS Importer Script](tools/gis/import_arcgis.py)
 - [City Pack Schema](world/city-pack.schema.json)
 - [Goldsboro City Pack — research status](world/cities/goldsboro-nc.json)
 
