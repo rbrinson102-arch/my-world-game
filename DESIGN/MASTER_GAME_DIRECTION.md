@@ -249,3 +249,23 @@ All agents are read-only against production by default. Human approval is requir
 
 ### Change log addition
 - 2027-01-01 — Added the MY BLOCK agent operating model with eleven defined roles, measurable responsibilities, task/report contracts, Stage 6 priority queue, and explicit human approval boundaries. Agent services are specified but not yet deployed. Agent model commit: cb696ea05b84e38d39995105224c8e46e9a4bcfb.
+
+
+## 17. Goldsboro GIS source discovery (2027-01-01)
+
+Created [world/GOLDSBORO_GIS_SOURCE_REGISTER.md](../world/GOLDSBORO_GIS_SOURCE_REGISTER.md). Official City of Goldsboro ArcGIS REST services have been identified for city street centerlines, county street context, Wayne County building footprints, municipal boundaries, historic district, ETJ, parks/recreation and Powell Bill streets.
+
+Verified technical facts:
+- City street centerlines are polylines with city-limits scope, WKID 2264 / 102719, and useful street/road fields including STNAME, TYPEROAD, SPEED, ONE_WAY, LANE and pavement width.
+- Building footprints are available as polygons for Wayne County, in WKID 2264, with potential building type/story/height attributes.
+- Energov exposes historic district, ETJ, building footprint and municipal boundary layers.
+- The official GIS uses feet in the projected coordinate system. Convert only through a validated transformation; do not treat raw GIS feet as game meters.
+- Sources: https://gis.goldsboronc.gov/arcgis/rest/services/Street_Centerline_City_Limits/FeatureServer/0 ; https://gis.goldsboronc.gov/arcgis/rest/services/Building_Footprints/FeatureServer/0 ; https://gis.goldsboronc.gov/arcgis/rest/services/Energov/Energov_Map/FeatureServer ; https://gis.goldsboronc.gov/arcgis/rest/services
+
+This is source discovery, not geometry integration. No roads/buildings have yet been extracted into the city pack. Licensing/attribution, feature extraction, topology validation, city-boundary clipping and neighborhood verification remain open. Web source refs from this work: turn267517view0, turn267517view1, turn342483search2, turn342483search4, turn342483search10.
+
+### Current GitHub verification
+- Agent operating model file commit: cb696ea05b84e38d39995105224c8e46e9a4bcfb.
+- Master handoff update commit: deff2b05c72248abb9192af930b1bee26de0b5ea.
+- GIS source register commit: 51043ea33d6799417e8212c0cb332f2a5d1f9743.
+- A GitHub Actions push-run lookup for the master handoff commit returned no workflow runs. Deployment for these documentation-only commits is therefore not verified. The previously verified game deployment remains the eecfbc0 build; do not claim these commits were deployed.
