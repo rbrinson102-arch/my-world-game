@@ -269,3 +269,21 @@ This is source discovery, not geometry integration. No roads/buildings have yet 
 - Master handoff update commit: deff2b05c72248abb9192af930b1bee26de0b5ea.
 - GIS source register commit: 51043ea33d6799417e8212c0cb332f2a5d1f9743.
 - A GitHub Actions push-run lookup for the master handoff commit returned no workflow runs. Deployment for these documentation-only commits is therefore not verified. The previously verified game deployment remains the eecfbc0 build; do not claim these commits were deployed.
+
+
+## 18. GIS extraction tooling (2027-01-01)
+
+Added a read-only ArcGIS extraction utility:
+- `tools/gis/import_arcgis.py` — downloads the official city-limits street centerline and county building-footprint layers as paginated WGS84 GeoJSON; records layer metadata, feature counts, duplicate object IDs, empty geometries and invalid longitude/latitude ranges.
+- `tools/gis/README.md` — documents requirements, commands, outputs, acceptance checks and data-handling restrictions.
+- Default local outputs: `world/data/goldsboro-nc/roads.geojson`, `buildings.geojson`, and `manifest.json`. These raw extracts are not committed by default and must undergo licence/attribution review.
+- The road layer uses its actual object ID field; the building layer uses its own object ID field. Pagination continues in bounded pages until a short/empty page is returned.
+- Both layers request output spatial reference EPSG:4326. This is longitude/latitude, not game meters. A later converter must project to a documented local metric coordinate system.
+- Building service coverage is county-wide. Raw building data must be clipped to a reviewed municipal boundary before use.
+- No address point or parcel records are requested. Private residences must not become game destinations.
+
+### Validation status and limitation
+The importer is committed but has not been executed against the live GIS service in this environment. No downloaded geometry, feature count, or successful end-to-end import is claimed. Python runtime/network validation and source redistribution/licence review remain required. The importer is a first extraction stage, not a city-pack converter.
+
+### Change log addition
+- 2027-01-01 — Added GIS importer, usage guide, WGS84 coordinate-range checks and README links. Commits: 78d643c (initial), 5ce14bc (pagination/object ID fix), 2b80f1e (coordinate validation), 12c4995 (guide), and the subsequent README/handoff commits.
