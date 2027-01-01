@@ -1,0 +1,50 @@
+name: MY BLOCK validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install validation dependency
+        run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Compile GIS importer
+        run: python -m py_compile tools/gis/import_arcgis.py
+      - name: Validate JSON syntax
+        run: |
+          python -m json.tool world/city-pack.schema.json > /dev/null
+          python -m json.tool world/cities/goldsboro-nc.json > /dev/null
+      - name: Validate Goldsboro city pack against schema
+        run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator, FormatChecker
+          with open("world/city-pack.schema.json", encoding="utf-8") as f:
+              schema = json.load(f)
+          with open("world/cities/goldsboro-nc.json", encoding="utf-8") as f:
+              city = json.load(f)
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(
+              Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(city),
+              key=lambda e: list(map(str, e.path)),
+          )
+          if errors:
+              for error in errors:
+                  print(f"{list(error.path)}: {error.message}")
+              raise SystemExit(1)
+          print("Goldsboro city pack passes JSON Schema validation.")
+          PY
