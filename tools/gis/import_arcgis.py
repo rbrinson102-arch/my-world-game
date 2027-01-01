@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -95,7 +94,6 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
             bad_geometry += 1
             continue
         def check_coords(value):
-            nonlocal_bad = False
             if isinstance(value, (list, tuple)) and value:
                 if isinstance(value[0], (int, float)):
                     return len(value) >= 2 and -180 <= value[0] <= 180 and -90 <= value[1] <= 90
