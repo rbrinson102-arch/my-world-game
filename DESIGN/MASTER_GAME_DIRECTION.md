@@ -229,3 +229,23 @@ ChatGPT currently exposes connector tools for GitHub, Supabase, Lovable, Airtabl
 2. Inspect all MY BLOCK-related files in Library and repository. Search for other game documents, PDFs, screenshots, recordings, exports and prior build specifications; add each relevant source to this section with its role and status.
 3. Do not claim all Claude uploads or integrations are present until file and account inventories prove it.
 4. Keep the handoff synchronized with every code/data/design change and record commit, tests, deployment result, and open risks.
+
+
+## 16. Agent operating model (2027-01-01)
+
+The required MY BLOCK team and execution rules are defined in [DESIGN/AGENT_OPERATING_MODEL.md](AGENT_OPERATING_MODEL.md). The team consists of a Game Operations Director plus ten specialists: World & GIS Research; World Builder & Asset Pipeline; Gameplay & Progression; Economy & Simulation; Player Experience & Accessibility; QA & Release; Security, Privacy & Anti-cheat; Community & Events; Data & Reliability; and Narrative & World Culture.
+
+These are defined roles and operating contracts, not a claim that eleven autonomous services are already deployed. Start with a lightweight task queue, report templates, and repeatable automated checks. Activate an agent workflow only when its trigger, inputs, permissions, outputs, and KPI are implemented and tested.
+
+All agents are read-only against production by default. Human approval is required for production merges/deploys, database writes/migrations, player-impacting enforcement, balance/ownership/reward changes, spending, and external communications. The QA agent can block release readiness; it cannot deploy. The Security agent can flag abuse; it cannot punish players.
+
+### Agent rollout order
+1. Director + shared task contract.
+2. GIS Research + World Builder, because verified Goldsboro geography is the largest current world-quality blocker.
+3. QA & Release, to establish evidence-based acceptance gates.
+4. Security/Privacy + Data/Reliability before backend connection.
+5. Gameplay/Progression + Economy/Simulation.
+6. Player Experience + Community/Events + Narrative/World Culture.
+
+### Change log addition
+- 2027-01-01 — Added the MY BLOCK agent operating model with eleven defined roles, measurable responsibilities, task/report contracts, Stage 6 priority queue, and explicit human approval boundaries. Agent services are specified but not yet deployed. Agent model commit: cb696ea05b84e38d39995105224c8e46e9a4bcfb.
