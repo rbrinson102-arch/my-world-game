@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "cityId": "goldsboro-nc",
+  "name": "Goldsboro",
+  "region": "North Carolina",
+  "countryCode": "US",
+  "status": "research",
+  "coordinateSystem": {
+    "sourceCrs": "pending official GIS source confirmation",
+    "gameOrigin": null,
+    "unitsPerMeter": 1
+  },
+  "sources": [],
+  "startLocation": {
+    "name": "Franklin Street corridor",
+    "geometryStatus": "unverified",
+    "sourceIds": []
+  },
+  "districts": [],
+  "roads": [],
+  "landmarks": [],
+  "schools": [],
+  "parks": [],
+  "assets": []
+}
