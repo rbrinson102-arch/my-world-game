@@ -18,6 +18,20 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 LAYERS = {
+    "city_boundary": {
+        "url": "https://gis.goldsboronc.gov/arcgis/rest/services/Municipal_Boundaries/FeatureServer/0",
+        "geometry": "esriGeometryPolygon",
+        "objectIdField": "OBJECTID",
+        "fields": "OBJECTID,NAME,MUNITYP,MUNIAREA,LOCALFIPS,LASTUPDATE",
+        "description": "Official municipal boundary layer; confirm Goldsboro feature selection before clipping",
+    },
+    "parks": {
+        "url": "https://gis.goldsboronc.gov/arcgis/rest/services/Parks/FeatureServer/0",
+        "geometry": "esriGeometryPolygon",
+        "objectIdField": "OBJECTID",
+        "fields": "OBJECTID,PARK_NAME",
+        "description": "City of Goldsboro park polygons",
+    },
     "roads": {
         "url": "https://gis.goldsboronc.gov/arcgis/rest/services/Street_Centerline_City_Limits/FeatureServer/0",
         "geometry": "esriGeometryPolyline",
@@ -141,7 +155,7 @@ def main() -> int:
     parser.add_argument("--out", default="world/data/goldsboro-nc", help="Output directory")
     parser.add_argument("--page-size", type=int, default=1000)
     parser.add_argument("--pause", type=float, default=0.15)
-    parser.add_argument("--layers", nargs="+", choices=sorted(LAYERS), default=["roads", "buildings"])
+    parser.add_argument("--layers", nargs="+", choices=sorted(LAYERS), default=["city_boundary", "roads", "buildings", "parks"])
     args = parser.parse_args()
     if not 1 <= args.page_size <= 4000:
         parser.error("--page-size must be between 1 and 4000")
