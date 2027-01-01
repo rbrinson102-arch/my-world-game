@@ -150,6 +150,29 @@ for(let lane=-2;lane<=2;lane++){
 const buildingMats=[0x777b80,0xb3a38b,0x5e6c72,0x927e6b,0x6d7772,0x4e5d68].map(c=>mat(c));
 const facadeTrim=[0xb78b5a,0x607d86,0x8d4e43,0x596b59].map(c=>mat(c,.65));
 const signMats=[0xd39b43,0x2d6c72,0x8c3f3b,0x425c7a].map(c=>mat(c,.48,.12));
+// GOLDSBORO IDENTITY LAYER — first-pass downtown street naming and civic landmarks.
+const goldsboroSignMat=mat(0x17252b,.55,.28),goldsboroAccentMat=mat(0xc49a56,.45,.3);
+function streetBlade(text,x,z,rotation=0){
+ const g=new THREE.Group();box(g,0,3.25,0,2.35,.58,.12,goldsboroSignMat);box(g,0,3.25,.075,2.18,.035,.018,goldsboroAccentMat);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#e7e2d3';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text.toUpperCase(),256,68,490);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const face=new THREE.Mesh(new THREE.PlaneGeometry(2.12,.48),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));face.position.set(0,3.25,.091);g.add(face);
+ box(g,0,1.62,0,.12,3.15,.12,goldsboroAccentMat);g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);return g;
+}
+function civicMarker(title,subtitle,x,z,color=0x263f49){
+ const g=new THREE.Group();box(g,0,1.25,0,5.8,2.5,.34,mat(color,.62,.18));box(g,0,2.58,.2,5.95,.12,.42,goldsboroAccentMat);
+ const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#17252b';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#e7e2d3';ctx.textAlign='center';ctx.font='bold 68px Arial';ctx.fillText(title.toUpperCase(),512,108,960);ctx.fillStyle='#d4b77d';ctx.font='34px Arial';ctx.fillText(subtitle,512,178,960);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(5.55,1.38),new THREE.MeshBasicMaterial({map:t}));m.position.set(0,1.45,.19);g.add(m);g.position.set(x,0,z);scene.add(g);return g;
+}
+// Initial downtown grid labels; precise block geometry will be imported from city GIS data.
+streetBlade('N Center St',0,-12,0);streetBlade('S Center St',0,12,Math.PI);
+streetBlade('W Walnut St',-12,0,Math.PI/2);streetBlade('E Walnut St',12,0,-Math.PI/2);
+streetBlade('W Ash St',-34,-12,0);streetBlade('E Ash St',34,-12,Math.PI);
+streetBlade('W Elm St',-68,-12,0);streetBlade('E Elm St',68,-12,Math.PI);
+streetBlade('W Chestnut St',-102,-12,0);streetBlade('E Chestnut St',102,-12,Math.PI);
+civicMarker('DOWNTOWN GOLDSBORO','WAYNE COUNTY · NORTH CAROLINA',0,-20,0x203b42);
+civicMarker('PARAMOUNT THEATRE','HISTORIC CENTER STREET',34,20,0x4b3028);
+civicMarker('UNION STATION','HISTORIC RAIL DEPOT',-34,20,0x34424a);
+civicMarker('THE HUB','DOWNTOWN GATHERING PLACE',0,54,0x31513f);
 const blocks=[];const buildingBounds=[];
 for(let bx=-3;bx<=3;bx++)for(let bz=-3;bz<=3;bz++){if(Math.abs(bx)<=0&&Math.abs(bz)<=0)continue;const cx=bx*34,cz=bz*34;for(let j=0;j<2;j++){
  const x=cx+(j?9:-9),z=cz+(rand()-.5)*12,w=9+rand()*5,d=10+rand()*5,h=9+rand()*23;
