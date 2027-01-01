@@ -323,3 +323,7 @@ Updated `.github/workflows/validate.yml` to run the offline unittest suite. Test
 - CI workflow update commit: 70d0e6e6a2ef0513ad9c98cee4fed0ae37cf6886.
 - CI execution result: pending; do not claim these new tests passed until the workflow run for the new commit is checked.
 - Live GIS extraction, boundary clipping, coordinate transformation, and game integration remain pending.
+
+
+### CI correction (2027-01-01)
+The first workflow revision that added unit tests failed before creating any job because the inserted YAML step contained literal escaped newline characters. The workflow file has now been corrected to use separate YAML lines. Fix commit: de1f0af95e0df9c40a390a92dfbb4db91693eb54. The corrected run is pending verification; do not mark the new test suite green until a completed successful run is confirmed.
