@@ -327,3 +327,23 @@ Updated `.github/workflows/validate.yml` to run the offline unittest suite. Test
 
 ### CI correction (2027-01-01)
 The first workflow revision that added unit tests failed before creating any job because the inserted YAML step contained literal escaped newline characters. The workflow file has now been corrected to use separate YAML lines. Fix commit: de1f0af95e0df9c40a390a92dfbb4db91693eb54. The corrected run is pending verification; do not mark the new test suite green until a completed successful run is confirmed.
+
+
+## 21. Official municipal boundary and parks sources added (2027-01-01)
+
+Verified official GIS metadata:
+- Municipal boundary polygon layer: `https://gis.goldsboronc.gov/arcgis/rest/services/Municipal_Boundaries/FeatureServer/0`; fields include NAME, MUNITYP, MUNIAREA, LOCALFIPS, LASTUPDATE, OBJECTID; spatial reference WKID 2264, units feet. It includes multiple municipal features; the Goldsboro feature must be selected by attribute and checked before clipping. Source evidence: City GIS REST metadata.
+- City parks polygon layer: `https://gis.goldsboronc.gov/arcgis/rest/services/Parks/FeatureServer/0`; display field PARK_NAME; polygon geometry; WKID 2264, units feet. Source evidence: City GIS REST metadata.
+
+Importer now includes `city_boundary` and `parks` layers in the default extraction set alongside roads and buildings. This only adds read-only download capability. It does not run the extraction, select the Goldsboro polygon, clip buildings, transform coordinates, or change the city pack.
+
+Commits:
+- Importer layer expansion: 7953bbf59733f920bd963acd0648a6e570a55fd5
+- GIS guide update: 0c72bbd90aa1e84da72fe87364775139c6388bbf
+
+Risks/next checks:
+- Query municipal boundary attributes and select only the Goldsboro city feature; do not assume the service contains a single polygon.
+- Clip county building footprints to the selected boundary using a geometry library in a reproducible processing step.
+- Convert WKID 2264 feet to a documented local metric frame. Keep the game origin anchored to a verified public landmark or boundary-derived origin, never a private residence.
+- Confirm attribution/licensing and geometry validity before committing derived assets.
+- CI should confirm importer tests remain green; no real GIS download has been executed in this environment.
