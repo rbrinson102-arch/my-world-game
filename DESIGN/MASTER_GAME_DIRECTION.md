@@ -366,3 +366,28 @@ Verification status:
 - Must test on actual iPhone Safari and Surface browser.
 - This patch does not itself fix any underlying Three.js startup error. It exposes it so the actual cause can be fixed.
 - It does not improve procedural city art or provide real Goldsboro geometry; those remain separate visual/world-quality tasks.
+
+
+## 23. iPhone 3D startup temporal-dead-zone defect identified and fixed (2027-01-01)
+
+User supplied iPhone screenshots showing the diagnostic error: `ReferenceError: Cannot access uninitialized variable.`
+
+Root cause confirmed by source-order inspection in `3d/index.html`:
+- The procedural building construction loop uses `lampMetal` for balcony rails, fire escapes and other facade details.
+- The `lampMetal` / `lampGlow` material declaration was below that construction loop.
+- ES module lexical bindings are in the temporal dead zone until initialized, so the scene threw a ReferenceError before the 3D renderer could finish startup.
+- The mobile compatibility fallback had hidden this underlying startup defect.
+
+Fix:
+- Moved the `lampMetal` and `lampGlow` declaration above the building construction loop, immediately after the base window material declaration.
+- No gameplay logic, player data, save format, or production backend changed.
+
+Commit: `1693440a1d7184d76941753d4d2bcb419b4255e3`.
+
+Verification still required:
+- Confirm automated workflow result for this commit.
+- Confirm GitHub Pages deployment completed.
+- Confirm actual iPhone 3D startup and gameplay. Do not call the issue resolved until the live page has been tested.
+- Visual world remains procedural and generic pending verified Goldsboro GIS integration and asset rebuild.
+
+Stage: 6 — Proof.
