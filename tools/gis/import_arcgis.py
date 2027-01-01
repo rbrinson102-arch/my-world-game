@@ -21,12 +21,14 @@ LAYERS = {
     "roads": {
         "url": "https://gis.goldsboronc.gov/arcgis/rest/services/Street_Centerline_City_Limits/FeatureServer/0",
         "geometry": "esriGeometryPolyline",
+        "objectIdField": "OBJECTID_12",
         "fields": "OBJECTID_12,STNAME,STREET,STTYPE,STDIR,TYPEROAD,SURFACE,SPEED,ONE_WAY,LANE,WITH_,OWNERSHIP",
         "description": "City-limits street centerlines",
     },
     "buildings": {
         "url": "https://gis.goldsboronc.gov/arcgis/rest/services/Building_Footprints/FeatureServer/0",
         "geometry": "esriGeometryPolygon",
+        "objectIdField": "OBJECTID",
         "fields": "OBJECTID,BUILDING_TYPE,NUMSTORIES,BLDGHEIGHT,FEATURECODE,LASTUPDATE,OWNTYPE,SOURCE",
         "description": "Wayne County building footprints; output is clipped only if a boundary is added in a later reviewed step",
     },
@@ -65,7 +67,7 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
             "f": "geojson",
             "resultOffset": offset,
             "resultRecordCount": page_size,
-            "orderByFields": "OBJECTID",
+            "orderByFields": config["objectIdField"],
         }
         page = get_json(config["url"].rstrip("/") + "/query", params)
         batch = page.get("features", [])
@@ -73,7 +75,7 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
             raise RuntimeError(f"{name}: response did not contain a GeoJSON feature list")
         features.extend(batch)
         offset += len(batch)
-        if not batch or len(batch) < page_size or not page.get("exceededTransferLimit", False):
+        if not batch or len(batch) < page_size:
             break
         time.sleep(pause)
 
