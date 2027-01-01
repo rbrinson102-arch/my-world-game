@@ -69,8 +69,20 @@ window.startMobileFallback=function(reason){
  const panel=document.getElementById('bootError');if(panel)panel.remove();
  const toast=document.getElementById('toast');if(toast){toast.textContent='Mobile compatibility mode enabled';toast.style.opacity='1'}
 };
-document.getElementById('play')?.addEventListener('click',()=>{document.getElementById('start')?.remove();if(!window.__MYBLOCK_3D_READY)setTimeout(()=>{if(!window.__MYBLOCK_3D_READY)window.startMobileFallback('3D engine did not finish loading')},1200)});
-setTimeout(()=>{if(!window.__MYBLOCK_3D_READY&&!window.__MYBLOCK_FALLBACK_STARTED)window.startMobileFallback('Three.js module did not load in time')},5000);
+// Do not silently replace the 3D game with the flat 2D compatibility canvas.
+window.startMobileFallback=function(reason){
+ if(window.__MYBLOCK_3D_READY)return;
+ const old=document.getElementById('mobile3DDiagnostic');if(old)old.remove();
+ const panel=document.createElement('div');panel.id='mobile3DDiagnostic';
+ panel.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;top:18%;padding:18px;background:#111b20;color:#f4f1e8;border:2px solid #c2ed55;border-radius:10px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 12px 40px #0009';
+ const heading=document.createElement('strong');heading.textContent='MY BLOCK 3D COULD NOT START';
+ const detail=document.createElement('div');detail.style.marginTop='10px';detail.textContent=String(reason||'Unknown mobile graphics startup error');
+ const advice=document.createElement('div');advice.style.marginTop='12px';advice.style.color='#c2ed55';advice.textContent='The game has not switched to the 2D fallback. Refresh in Safari and share this error if it repeats.';
+ panel.append(heading,detail,advice);document.body.appendChild(panel);
+ console.error('MY BLOCK 3D startup diagnostic:',reason);
+};
+document.getElementById('play')?.addEventListener('click',()=>{document.getElementById('start')?.remove();if(!window.__MYBLOCK_3D_READY)setTimeout(()=>{if(!window.__MYBLOCK_3D_READY)window.startMobileFallback('3D engine did not finish loading within 15 seconds')},15000)});
+setTimeout(()=>{if(!window.__MYBLOCK_3D_READY&&!window.__MYBLOCK_FALLBACK_STARTED)window.startMobileFallback('Three.js module did not load in time')},15000);
 </script>
 <script type="module">
 import * as THREE from "three";
