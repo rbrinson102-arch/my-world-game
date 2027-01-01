@@ -82,6 +82,7 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
     ids = set()
     duplicate_ids = 0
     bad_geometry = 0
+    bad_coordinates = 0
     for feature in features:
         props = feature.get("properties") or {}
         oid = props.get("OBJECTID_12", props.get("OBJECTID"))
@@ -92,6 +93,16 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
         geom = feature.get("geometry")
         if not geom or not geom.get("coordinates"):
             bad_geometry += 1
+            continue
+        def check_coords(value):
+            nonlocal_bad = False
+            if isinstance(value, (list, tuple)) and value:
+                if isinstance(value[0], (int, float)):
+                    return len(value) >= 2 and -180 <= value[0] <= 180 and -90 <= value[1] <= 90
+                return all(check_coords(item) for item in value)
+            return False
+        if not check_coords(geom["coordinates"]):
+            bad_coordinates += 1
 
     fc = {
         "type": "FeatureCollection",
@@ -110,6 +121,7 @@ def download_layer(name: str, config: dict, page_size: int, pause: float) -> tup
         "uniqueObjectIdCount": len(ids),
         "duplicateObjectIdCount": duplicate_ids,
         "emptyGeometryCount": bad_geometry,
+        "invalidCoordinateCount": bad_coordinates,
         "maxRecordCount": metadata.get("maxRecordCount"),
         "retrievedAt": datetime.now(timezone.utc).isoformat(),
         "status": "review-required",
@@ -149,8 +161,8 @@ def main() -> int:
         "layers": reports,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(json.dumps({r["layer"]: {k: r[k] for k in ("featureCount", "duplicateObjectIdCount", "emptyGeometryCount")} for r in reports}, indent=2))
-    return 0 if all(r["emptyGeometryCount"] == 0 and r["duplicateObjectIdCount"] == 0 for r in reports) else 2
+    print(json.dumps({r["layer"]: {k: r[k] for k in ("featureCount", "duplicateObjectIdCount", "emptyGeometryCount", "invalidCoordinateCount")} for r in reports}, indent=2))
+    return 0 if all(r["emptyGeometryCount"] == 0 and r["invalidCoordinateCount"] == 0 and r["duplicateObjectIdCount"] == 0 for r in reports) else 2
 
 if __name__ == "__main__":
     try:
