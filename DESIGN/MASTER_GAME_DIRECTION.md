@@ -198,3 +198,34 @@ Astra should:
 - implement the smallest testable vertical slice;
 - report changed files, commit SHA, tests, deployment status, and unresolved risks;
 - never claim a feature or visual improvement is complete without evidence.
+
+
+
+## 15. Handoff maintenance and source reconciliation (2027-01-01)
+
+### Mandatory handoff rule
+Every MY BLOCK change, decision, feature, system, asset pipeline, data source, test result, known issue, or deferred item must be recorded in this master handoff in the same work session. Update the relevant section and the change log below before finishing a development pass. If a change affects implementation, record repository path and commit SHA. If it affects the live build, record the exact deployment run and result. Never rely on chat history alone as the project record.
+
+### Source files inspected
+- Library source: My Block.md, v6.0, 17+ fictional game concept. This is the primary original game-design source currently found in the Library, not a PDF.
+- The original source confirms: multiple career lanes and six-rank ladders; gangs, mafia families, cartels and syndicates; jobs and contracts; block and house ownership; online/offline player conflict; weekly themed events and weekly crown; intel, alliances and rivalries; witness-protection and city unlock story; heat, police/SWAT, jail, player lawyers, bail and escape; police career; chapter then six-episode seasons; city travel where cash, rank and crew travel but city turf is local; shared live city, cloud saves, leaderboards and communication.
+- The same source contains sensitive or unsafe real-player tracking/date-location sale mechanics. These must not be implemented as real-world location disclosure. Recast as fictional, consent-safe in-game intel. Keep the game fictional and avoid reproducing real gang identities or encouraging real-world harm. Use fictional organizations and abstract game systems.
+- Visual reference found: My Block: Neon Downtown Mission.png / cinematic MY BLOCK screenshot concept. It specifies a realistic third-person night city, wet reflective streets, neon/practical lighting, detailed player clothing, traffic, pedestrians, bus stop, helicopter, distant skyline, arena, HUD, minimap and phone. This is a visual reference, not proof of current gameplay quality. It also contains a much larger skyline than Goldsboro; use it for visual fidelity and UI language, not as a literal Goldsboro geography reference.
+
+### PDF inventory check
+A Library-wide PDF inventory was checked on 2027-01-01. The visible PDF inventory contained: ancient_near_eastern_myths_chat_summary.pdf (duplicate copies), stage9-brain.pdf, Quantum_Demand_Dispatch_Platform_Strategy.pdf, United_Minority_Coin_UMC_Visual_Concept.pdf, NC_Community_Support_Business_Partner_Overview.pdf, Quantum_AI_Hair_Business_Growth_Plan_Raleigh.pdf, Quantum_AI_Command_Center_What_The_Machine_Does.pdf, Quantum_Demand_Capital_Sales_Pitch_Draft.pdf, and Crypto_Due_Diligence_Questionnaire.pdf. No MY BLOCK-specific PDF appeared in that inventory. The original MY BLOCK design source was found as My Block.md; the cinematic MY BLOCK reference was found as a PNG. This is an inventory of files visible in the current ChatGPT Library, not proof that every file ever uploaded to Claude is present here. If a MY BLOCK PDF exists only in Claude or an unindexed export, it has not yet been reconciled.
+
+### Integration/access boundary
+ChatGPT currently exposes connector tools for GitHub, Supabase, Lovable, Airtable, Granola, Stripe, Automations, and Files. Availability of a tool does not prove it is connected to the same account, workspace, project, credentials, or resources that were connected in Claude. Confirm each provider/account/project before relying on it. The MY BLOCK GitHub repository is accessible. Supabase project access is available through the current connector, but the correct game project must be identified before any write. No database/player data, payments, external accounts, or production services are changed without explicit scoped approval. Claude's connected services, browser sessions, secrets, local files, and account permissions do not automatically transfer to ChatGPT.
+
+### Change log
+- 2027-01-01 — Created master direction and Astra handoff; commit afcb165.
+- 2027-01-01 — Added reusable city-pack JSON Schema and initial Goldsboro research record; commits f1be225, d9dc2ef.
+- 2027-01-01 — Updated README to link the master design and explain current prototype limitations; commit 0993f2d.
+- 2027-01-01 — Reconciled Library MY BLOCK source and cinematic reference; added mandatory handoff update rule and integration/PDF inventory boundary in this section.
+
+### Astra continuation checklist
+1. Read this master document and My Block.md original v6.0 source before making design changes.
+2. Inspect all MY BLOCK-related files in Library and repository. Search for other game documents, PDFs, screenshots, recordings, exports and prior build specifications; add each relevant source to this section with its role and status.
+3. Do not claim all Claude uploads or integrations are present until file and account inventories prove it.
+4. Keep the handoff synchronized with every code/data/design change and record commit, tests, deployment result, and open risks.
